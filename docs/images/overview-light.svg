@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 384" role="img" aria-labelledby="t d">
+  <title id="t">How CPCA works</title>
+  <desc id="d">Requests go to a vLLM Deployment. cpca-meter combines its token counts with the GPU energy and hands snapshots to energyops, which scales the Deployment.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Helvetica, Arial, sans-serif }
+    .name { font-size: 17px; font-weight: 600; fill: #1f2328 }
+    .note { font-size: 13.5px; fill: #59636e }
+    .label { font-size: 13.5px; fill: #59636e }
+    .label.on { fill: #1a7f37; font-weight: 600 }
+    .card { fill: #ffffff; stroke: #d1d9e0 }
+    .own { fill: #f3fcf5; stroke: #4ac26b; stroke-width: 1.5 }
+    .tile { fill: #f6f8fa }
+    .tint { fill: #dafbe1 }
+    .gpu { fill: #f6f8fa; stroke: #d1d9e0 }
+    .next { fill: none; stroke: #1a7f37; stroke-width: 1.5; stroke-dasharray: 5 4 }
+    .icon { fill: none; stroke: #59636e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    .icon.on { stroke: #1a7f37 }
+    .wire { fill: none; stroke: #818b98; stroke-width: 1.5 }
+    .wire.loop { stroke: #1a7f37; stroke-width: 2.25 }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9z" fill="#818b98"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect class="card" x="8" y="45" width="236" height="84" rx="14"/>
+  <rect class="tile" x="26" y="67" width="40" height="40" rx="10"/>
+  <g class="icon" transform="translate(34 75)"><path d="M4 7h11M4 12h15M4 17h8"/></g>
+  <text class="name" x="80" y="84">Requests</text>
+  <text class="note" x="80" y="105">same for every policy</text>
+  <rect class="card" x="300" y="8" width="360" height="158" rx="14"/>
+  <text class="name" x="322" y="42">vLLM Deployment</text>
+  <text class="note" x="322" y="64">one GPU per replica</text>
+  <rect class="gpu" x="322" y="84" width="73" height="60" rx="9"/>
+  <g class="icon" transform="translate(346.5 102)"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></g>
+  <rect class="gpu" x="403" y="84" width="73" height="60" rx="9"/>
+  <g class="icon" transform="translate(427.5 102)"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></g>
+  <rect class="gpu" x="484" y="84" width="73" height="60" rx="9"/>
+  <g class="icon" transform="translate(508.5 102)"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></g>
+  <rect class="next" x="565" y="84" width="73" height="60" rx="9"/>
+  <path class="next" style="stroke-dasharray: none; stroke-width: 2; stroke-linecap: round" d="M595 114h13M601.5 107.5v13"/>
+  <rect class="card" x="716" y="45" width="236" height="84" rx="14"/>
+  <rect class="tile" x="734" y="67" width="40" height="40" rx="10"/>
+  <g class="icon" transform="translate(742 75)"><path d="M13 3 5 13.5h6L10.5 21 19 10h-6.5z"/></g>
+  <text class="name" x="788" y="84">DCGM, kubelet</text>
+  <text class="note" x="788" y="105">GPU energy, assignments</text>
+  <rect class="own" x="112" y="284" width="300" height="92" rx="14"/>
+  <rect class="tint" x="130" y="310" width="40" height="40" rx="10"/>
+  <g class="icon on" transform="translate(138 318)"><path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.3"/><circle cx="9.5" cy="16" r="2.3"/></g>
+  <text class="name" x="184" y="327">energyops</text>
+  <text class="note" x="184" y="348">runs the chosen policy</text>
+  <rect class="own" x="548" y="284" width="300" height="92" rx="14"/>
+  <rect class="tint" x="566" y="310" width="40" height="40" rx="10"/>
+  <g class="icon on" transform="translate(574 318)"><path d="M4.6 17.5a8.5 8.5 0 1 1 14.8 0M12 13.5l4-4.5"/><circle cx="12" cy="13.5" r="1.4"/></g>
+  <text class="name" x="620" y="327">cpca-meter</text>
+  <text class="note" x="620" y="348">measures joules per token</text>
+  <path class="wire" d="M244 87H296" marker-end="url(#a)"/>
+  <path class="wire" d="M660 87H712" marker-end="url(#a)"/>
+  <path class="wire loop" d="M360 284V171" marker-end="url(#b)"/>
+  <text class="label on" x="346" y="230" text-anchor="end">scale</text>
+  <path class="wire loop" d="M604 166V279" marker-end="url(#b)"/>
+  <text class="label on" x="590" y="230" text-anchor="end">tokens, queues</text>
+  <path class="wire loop" d="M548 330H417" marker-end="url(#b)"/>
+  <text class="label on" x="482" y="318" text-anchor="middle">snapshots</text>
+  <path class="wire" d="M784 129V280" marker-end="url(#a)"/>
+</svg>

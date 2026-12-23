@@ -19,7 +19,10 @@ CPCA is part of the Aitra ecosystem. Its meter extends [Aitra Meter](https://git
 
 ## How it works
 
-![The driver sends the same requests to a vLLM Deployment under every policy. cpca-meter combines the token counts of vLLM with the GPU energy from DCGM. energyops reads its snapshots and scales the Deployment.](docs/images/overview.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">
+  <img src="docs/images/overview-light.svg" width="100%" alt="The driver sends the same requests to a vLLM Deployment under every policy. cpca-meter combines the token counts of vLLM with the GPU energy from DCGM. energyops reads its snapshots and scales the Deployment.">
+</picture>
 
 1. **Measure.** `cpca-meter` reads the energy counters of each GPU and the token counters of each vLLM Pod, and
    uses the kubelet's records to tell which GPU belongs to which Pod.

@@ -15,7 +15,10 @@ CPCA 属于 Aitra 生态，其中的计量组件由 [Aitra Meter](https://github
 
 ## 工作原理
 
-![各种策略下，同一批请求发给运行 vLLM 的 Deployment。cpca-meter 把 vLLM 的 token 数和 DCGM 的 GPU 能耗合在一起，energyops 读取它的快照并调整副本数。](docs/images/overview.zh-CN.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.zh-CN.svg">
+  <img src="docs/images/overview-light.zh-CN.svg" width="100%" alt="各种策略下，同一批请求发给运行 vLLM 的 Deployment。cpca-meter 把 vLLM 的 token 数和 DCGM 的 GPU 能耗合在一起，energyops 读取它的快照并调整副本数。">
+</picture>
 
 1. **计量。** `cpca-meter` 读取每张 GPU 的能耗计数器和每个 vLLM Pod 的 token 计数器，并根据 kubelet 的记录判断哪张 GPU 属于哪个 Pod。
 2. **标定。** 基准测试找出每种副本数在时延要求内每秒最多能处理多少请求，并测出每种负载和副本数下每 token 的能耗。
