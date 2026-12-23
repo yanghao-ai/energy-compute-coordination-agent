@@ -1,9 +1,17 @@
 version: 2
+# One pull request per ecosystem and month. Major versions are updated by hand, because
+# they can raise the required Go, Python or Node version. Security updates are not limited.
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # A minor version of these can require a newer Go.
+      - dependency-name: "k8s.io/*"
+        update-types: ["version-update:semver-minor"]
     groups:
       all-go:
         patterns: ["*"]
@@ -11,15 +19,23 @@ updates:
   - package-ecosystem: pip
     directory: /scripts/requirements
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       # Zeus power profiles record the Zeus version; a new version makes them invalid.
       - dependency-name: zeus
+    groups:
+      all-pip:
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /showcase-dashboard
     schedule:
-      interval: weekly
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       all-npm:
         patterns: ["*"]
@@ -27,7 +43,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       all-actions:
         patterns: ["*"]
