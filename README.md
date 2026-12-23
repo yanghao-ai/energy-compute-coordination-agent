@@ -3,7 +3,7 @@
 > Runs an LLM service on the replica count that its own measurements show to be the most energy-efficient, and tests that choice against eight other policies.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main&event=push)](../../actions/workflows/ci.yml)
 
 English | [简体中文](README.zh-CN.md)
 
@@ -19,14 +19,7 @@ CPCA is part of the Aitra ecosystem. Its meter extends [Aitra Meter](https://git
 
 ## How it works
 
-```mermaid
-flowchart LR
-    requests["the same requests for every policy"] --> vllm["Deployment with vLLM<br/>one GPU per replica"]
-    energyops["energyops<br/>runs one policy"] -- "scale" --> vllm
-    vllm -- "tokens, queues" --> meter["cpca-meter<br/>joules per token"]
-    dcgm["DCGM exporter<br/>kubelet GPU assignments"] -- "energy" --> meter
-    meter -- "snapshots" --> energyops
-```
+![The driver sends the same requests to a vLLM Deployment under every policy. cpca-meter combines the token counts of vLLM with the GPU energy from DCGM. energyops reads its snapshots and scales the Deployment.](docs/images/overview.svg)
 
 1. **Measure.** `cpca-meter` reads the energy counters of each GPU and the token counters of each vLLM Pod, and
    uses the kubelet's records to tell which GPU belongs to which Pod.

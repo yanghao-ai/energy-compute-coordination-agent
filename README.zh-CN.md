@@ -3,7 +3,7 @@
 > 按实测结果，让大模型服务运行在最省电的副本数上，并用同样的请求与另外八种策略对比，检验是否真的省电。
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main&event=push)](../../actions/workflows/ci.yml)
 
 [English](README.md) | 简体中文
 
@@ -15,14 +15,7 @@ CPCA 属于 Aitra 生态，其中的计量组件由 [Aitra Meter](https://github
 
 ## 工作原理
 
-```mermaid
-flowchart LR
-    requests["所有策略处理同一批请求"] --> vllm["运行 vLLM 的 Deployment<br/>每个副本独占一张 GPU"]
-    energyops["energyops<br/>每次运行一种策略"] -- "扩缩容" --> vllm
-    vllm -- "token 数、排队数" --> meter["cpca-meter<br/>每 token 焦耳数"]
-    dcgm["DCGM exporter<br/>kubelet 的 GPU 分配记录"] -- "能耗" --> meter
-    meter -- "快照" --> energyops
-```
+![各种策略下，同一批请求发给运行 vLLM 的 Deployment。cpca-meter 把 vLLM 的 token 数和 DCGM 的 GPU 能耗合在一起，energyops 读取它的快照并调整副本数。](docs/images/overview.zh-CN.svg)
 
 1. **计量。** `cpca-meter` 读取每张 GPU 的能耗计数器和每个 vLLM Pod 的 token 计数器，并根据 kubelet 的记录判断哪张 GPU 属于哪个 Pod。
 2. **标定。** 基准测试找出每种副本数在时延要求内每秒最多能处理多少请求，并测出每种负载和副本数下每 token 的能耗。
