@@ -1,0 +1,20 @@
+{
+  "job_name": "kube-state-metrics",
+  "scrape_interval": "5s",
+  "scrape_timeout": "3s",
+  "static_configs": [
+    {"targets": ["energyops-gpu-identity.${NAMESPACE}.svc:8080"]}
+  ],
+  "metric_relabel_configs": [
+    {
+      "source_labels": ["__name__", "namespace"],
+      "action": "keep",
+      "regex": "(kube_pod_info|kube_pod_owner|kube_pod_status_ready|kube_pod_deletion_timestamp|kube_pod_container_resource_limits|kube_replicaset_owner|kube_deployment_spec_replicas|kube_deployment_status_replicas_available);${NAMESPACE}"
+    },
+    {
+      "source_labels": ["pod", "replicaset", "deployment"],
+      "action": "keep",
+      "regex": "(${DEPLOYMENT}-.+;;|;${DEPLOYMENT}-.+;|;;${DEPLOYMENT})"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "serverAddress": "http://energyops-fixed-load-keda-metrics.energyops.svc:9090",
+  "metricJob": "fixed-load-capacity",
+  "threshold": 1,
+  "pollingSeconds": 15,
+  "upStabilizationSeconds": 0,
+  "downStabilizationSeconds": 30,
+  "upPods": 1,
+  "upPeriodSeconds": 15,
+  "downPods": 1,
+  "downPeriodSeconds": 30,
+  "metricMaxAgeSeconds": 10
+}

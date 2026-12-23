@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/aitra-ai/aitra-meter",
+  "commit": "fd7c25fe94d43895e5e594ec365911a76c0ec3a2",
+  "license": "Apache-2.0",
+  "copied": [
+    {
+      "path": "internal/meter/provider",
+      "upstream": "internal/provider",
+      "changes": "Import paths, and a package comment in provider.go"
+    },
+    {
+      "path": "internal/meter/proto/measurement/v1/measurement.proto",
+      "upstream": "api/proto/measurement/v1/measurement.proto",
+      "changes": "None; the *.pb.go files are generated from it"
+    }
+  ],
+  "adapted": [
+    {
+      "path": "internal/meter/discovery.go",
+      "upstream": "internal/agent/multiloop.go",
+      "changes": "Reads the kubelet checkpoint in the same way, and adds the container identity, a namespace limit and stricter checks"
+    },
+    {
+      "path": "internal/meter/aggregation",
+      "upstream": "internal/aggregation, internal/metrics",
+      "changes": "Written again with the same metric names, labels and formulas"
+    }
+  ],
+  "ownFilesInCopiedFolders": [
+    "internal/meter/provider/energy/dcgm/strict.go",
+    "internal/meter/provider/energy/dcgm/strict_test.go",
+    "internal/meter/provider/inference/vllm/strict.go",
+    "internal/meter/provider/inference/vllm/strict_test.go",
+    "internal/meter/provider/promsample/read.go",
+    "internal/meter/proto/measurement/v1/measurement.go",
+    "internal/meter/proto/measurement/v1/measurement_test.go"
+  ]
+}

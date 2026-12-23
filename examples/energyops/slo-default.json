@@ -1,0 +1,7 @@
+{
+  "maxInFlight": 1024,
+  "maxTtftMs": 2000.0,
+  "maxTpotMs": 100.0,
+  "minSuccessRate": 0.99,
+  "minGoodputRatio": 0.95
+}

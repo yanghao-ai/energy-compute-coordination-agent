@@ -1,0 +1,11 @@
+{
+  "sourceContract": "zeus-max-slowdown-power-v1",
+  "measurements": {
+    "id": "",
+    "sha256": ""
+  },
+  "slowdownFactor": 1.1,
+  "intervalSeconds": 2,
+  "observationSeconds": 20,
+  "watchdogSeconds": 10
+}

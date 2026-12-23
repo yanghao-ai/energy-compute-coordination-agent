@@ -1,0 +1,101 @@
+{
+  "version": "energyops-benchmark-v1",
+  "experimentID": "qwen25-7b-qa",
+  "model": {
+    "name": "qwen25-7b",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "runtime": "vllm",
+    "runtimeImage": "vllm/vllm-openai@sha256:d9a5c1c1614c959fde8d2a4d68449db184572528a6055afdd0caf1e66fb51504"
+  },
+  "engine": {
+    "type": "vllm",
+    "version": "0.19.0"
+  },
+  "replicaBounds": {"min": 1, "max": 2, "step": 1},
+  "workload": {
+    "manifest": "workload/manifest.json",
+    "manifestSHA256": "replace-with-prepare-output-manifestSHA256",
+    "task": "qa",
+    "api": "completions",
+    "minInputTokens": 16,
+    "maxInputTokens": 1024,
+    "minOutputTokens": 1,
+    "maxTokens": 256,
+    "contextLength": 4096,
+    "temperature": 0,
+    "ignoreEos": false,
+    "allowReuse": true
+  },
+  "layouts": [
+    {
+      "name": "active-1",
+      "replicas": 1,
+      "deploymentIdentity": "replace-with-deployment-uid",
+      "energyScope": "resident-active-fixed-pool",
+      "gpuUUIDs": ["GPU-replace-a", "GPU-replace-b"],
+      "endpoints": [
+        {"url": "http://replace-with-pod-ip-a:8000", "identity": "replace-with-pod-uid-a"}
+      ]
+    },
+    {
+      "name": "active-2",
+      "replicas": 2,
+      "deploymentIdentity": "replace-with-deployment-uid",
+      "energyScope": "resident-active-fixed-pool",
+      "gpuUUIDs": ["GPU-replace-a", "GPU-replace-b"],
+      "endpoints": [
+        {"url": "http://replace-with-pod-ip-a:8000", "identity": "replace-with-pod-uid-a"},
+        {"url": "http://replace-with-pod-ip-b:8000", "identity": "replace-with-pod-uid-b"}
+      ]
+    }
+  ],
+  "energy": {
+    "source": "cpca-meter",
+    "url": "http://127.0.0.1:8089",
+    "tokenEnv": "CPCA_METER_TOKEN",
+    "meterID": "cpca-meter",
+    "scopeID": "qwen25-7b"
+  },
+  "capacitySearch": {
+    "strategy": "single-replica-scaled",
+    "expandBeyondPrediction": true,
+    "exploreAroundPrediction": true,
+    "expansionStepQPS": 1,
+    "verifyAdjacent": false,
+    "minQPS": 5,
+    "maxQPS": 200,
+    "coarseStepQPS": 5,
+    "resolutionQPS": 0.5,
+    "maxTrialsPerLayout": 12,
+    "budgetSeconds": 18000
+  },
+  "energyMatrix": {
+    "additionalQPS": [5]
+  },
+  "seed": 42,
+  "protocol": {
+    "measurementSeconds": 180,
+    "drainSeconds": 60,
+    "requestTimeoutSeconds": 60,
+    "sampleSeconds": 2,
+    "maxSampleGapSeconds": 5,
+    "maxReadSkewSeconds": 2,
+    "warmupRequests": 200,
+    "settleSeconds": 30,
+    "repeats": 3,
+    "maxInflight": 4096,
+    "maxQueue": 1024,
+    "maxSendLagMs": 1000,
+    "maxTemperatureC": 80,
+    "maxCells": 300
+  },
+  "slo": {
+    "ttftP99MaxMs": 2000,
+    "tpotP99MaxMs": 100,
+    "minCompletionRate": 0.99,
+    "minGoodputRate": 0.95,
+    "windowSeconds": 60,
+    "stepSeconds": 30,
+    "minRequests": 100
+  }
+}

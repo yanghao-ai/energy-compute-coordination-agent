@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["requestID", "atSeconds", "prompt", "maxTokens"],
+  "anyOf": [
+    {
+      "required": ["expectedContains"],
+      "properties": {"qualityMode": {"const": "substring"}}
+    },
+    {
+      "required": ["qualityMode", "inputTokens"],
+      "properties": {"qualityMode": {"const": "nonempty"}}
+    }
+  ],
+  "properties": {
+    "requestID": {"type": "string", "minLength": 1},
+    "atSeconds": {"type": "number", "minimum": 0},
+    "prompt": {"type": "string", "minLength": 1},
+    "maxTokens": {"type": "integer", "minimum": 1},
+    "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+    "seed": {"type": "integer"},
+    "expectedContains": {"type": "string", "minLength": 1},
+    "qualityMode": {"enum": ["substring", "nonempty"]},
+    "inputTokens": {"type": "integer", "minimum": 1},
+    "sourceID": {"type": "string"},
+    "phase": {"enum": ["high", "low", "recovery-high"]}
+  },
+  "additionalProperties": false
+}

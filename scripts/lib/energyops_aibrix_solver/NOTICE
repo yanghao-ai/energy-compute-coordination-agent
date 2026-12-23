@@ -1,0 +1,13 @@
+AIBrix MelangeSolver
+Upstream: https://github.com/vllm-project/aibrix
+Commit: afdb4791527e6039df391cd8a811b6e6c682c975
+Source directory: python/aibrix/aibrix/gpu_optimizer/optimizer/solver/melange
+
+solver.py and util.py are unmodified upstream files.
+AIBrix is distributed under Apache-2.0; see the repository root LICENSE.
+The solver retains the original attribution to Tyler Griggs / Melange.
+
+The surrounding EnergyOps adapter is not a full AIBrix deployment.
+It preserves the cost objective, uses observed completed-request lengths
+with upper-bound bins without extrapolation, and applies separate lifecycle and
+SLO admission checks. It does not claim an energy-minimizing objective.

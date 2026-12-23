@@ -1,0 +1,10 @@
+# Regenerate with `make generate-proto`. The .proto file is an unchanged copy from
+# aitra-meter, so the output stays wire-compatible with its aggregation service.
+version: v2
+plugins:
+  - local: [go, run, google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11]
+    out: internal/meter/proto
+    opt: paths=source_relative
+  - local: [go, run, google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2]
+    out: internal/meter/proto
+    opt: paths=source_relative

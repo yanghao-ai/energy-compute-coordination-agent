@@ -1,0 +1,57 @@
+{
+  "version": "energyops-project-v1",
+  "benchmark": "benchmark.json",
+  "workload": {
+    "source": "local/prompts.json",
+    "tokenizer": "local/tokenizer",
+    "output": "workload"
+  },
+  "environment": {
+    "kubeconfig": "local/kubeconfig",
+    "context": "replace-with-context-name",
+    "target": {
+      "clusterID": "replace-with-a-name-for-this-cluster",
+      "namespace": "energyops",
+      "name": "qwen25-7b",
+      "uid": "replace-with-deployment-uid"
+    },
+    "service": "qwen25-7b",
+    "node": "replace-with-gpu-node",
+    "container": "vllm",
+    "checkpoint": "/var/lib/kubelet/device-plugins/kubelet_internal_checkpoint",
+    "dcgmURL": "http://replace-with-dcgm-exporter-cluster-ip:9400/metrics",
+    "drainDirectory": "/var/lib/energyops/fixed-load-exits/replace-with-deployment-uid",
+    "exitTimeoutSeconds": 90,
+    "meter": {
+      "url": "http://127.0.0.1:8089",
+      "tokenEnv": "CPCA_METER_TOKEN",
+      "meterID": "cpca-meter",
+      "scopeID": "qwen25-7b"
+    },
+    "nativeKeda": {
+      "serverAddress": "http://energyops-fixed-load-keda-metrics.energyops.svc:9090",
+      "metricJob": "fixed-load-capacity",
+      "threshold": 1,
+      "pollingSeconds": 15,
+      "upStabilizationSeconds": 0,
+      "downStabilizationSeconds": 30,
+      "upPods": 1,
+      "upPeriodSeconds": 15,
+      "downPods": 1,
+      "downPeriodSeconds": 30,
+      "metricMaxAgeSeconds": 10
+    }
+  },
+  "experiment": {
+    "grantSeconds": 1800,
+    "bindingSeconds": 86400,
+    "seed": 42
+  },
+  "paths": {
+    "state": "state",
+    "calibration": "runs/calibration",
+    "profile": "profiles/controller.json",
+    "live": "live.json",
+    "rounds": "runs/experiments"
+  }
+}

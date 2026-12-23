@@ -1,0 +1,15 @@
+{
+  "sourceContract": "prometheus-gpu-utilization-v1",
+  "serverAddress": "http://energyops-fixed-load-keda-metrics.energyops.svc:9090",
+  "metricJob": "gpu-utilization",
+  "identityJob": "kube-state-metrics",
+  "threshold": 70,
+  "pollingSeconds": 15,
+  "upStabilizationSeconds": 0,
+  "downStabilizationSeconds": 60,
+  "upPods": 1,
+  "downPods": 1,
+  "upPeriodSeconds": 15,
+  "downPeriodSeconds": 60,
+  "metricMaxAgeSeconds": 10
+}

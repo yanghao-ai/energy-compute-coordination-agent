@@ -1,0 +1,5 @@
+# Some files are checked by hash, so every checkout must have the same bytes.
+* text=auto eol=lf
+
+# Keep generated code out of the language statistics and collapsed in pull requests.
+internal/meter/proto/**/*.pb.go linguist-generated=true

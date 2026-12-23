@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish archives
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # Each archive holds the binaries, the scripts, the manifests and the dashboard.
+      - name: Build archives
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          for arch in amd64 arm64; do
+            name="energy-compute-coordination-agent-$VERSION-linux-$arch"
+            GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -o "bin/$arch/" ./cmd/...
+            python3 scripts/energyops-release.py --binary "bin/$arch"/* \
+              --output "dist/$name" --version "$VERSION"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+          done
+          cd dist
+          sha256sum ./*.tar.gz > SHA256SUMS
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Energy-Compute Coordination Agent ${{ github.ref_name }}
+          # v0.1.0-beta and the like
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/SHA256SUMS

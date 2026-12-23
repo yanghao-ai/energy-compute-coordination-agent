@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose something new or a change.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [roadmap](https://github.com/aitra-ai/energy-compute-coordination-agent/blob/main/ROADMAP.md) lists known ideas.
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What do you need it for?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else did you consider?
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "Yes"
+        - "Yes, with some guidance"
+        - "No"
+    validations:
+      required: true

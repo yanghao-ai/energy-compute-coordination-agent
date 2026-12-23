@@ -1,0 +1,169 @@
+# Target Deployment for the experiments: one vLLM replica per GPU on one node.
+# Fill the placeholders with envsubst; README.md in this directory shows how.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${DEPLOYMENT}
+  namespace: energyops
+  labels:
+    app: ${DEPLOYMENT}
+spec:
+  replicas: ${REPLICAS}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: ${DEPLOYMENT}
+  template:
+    metadata:
+      labels:
+        app: ${DEPLOYMENT}
+    spec:
+      terminationGracePeriodSeconds: 180
+      nodeSelector:
+        kubernetes.io/hostname: ${GPU_NODE}
+      containers:
+        - name: vllm
+          # vLLM 0.19.0. The lifecycle helper accepts 0.19.0 and 0.33.0.
+          image: vllm/vllm-openai@sha256:d9a5c1c1614c959fde8d2a4d68449db184572528a6055afdd0caf1e66fb51504
+          imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command: ["python3", "/opt/energyops/energyops-vllm-lifecycle.py", "prestop"]
+          command:
+            - python3
+            - -c
+            - |
+              import csv, io, json, os, subprocess, sys
+              def query(fields, kind):
+                  text = subprocess.check_output(
+                      ["nvidia-smi", "--query-" + kind + "=" + fields,
+                       "--format=csv,noheader,nounits"], text=True, timeout=15)
+                  return [[v.strip() for v in row] for row in csv.reader(io.StringIO(text))]
+              devices = query("uuid,memory.used,utilization.gpu", "gpu")
+              if len(devices) != 1:
+                  raise RuntimeError("expected exactly one Kubernetes-allocated GPU")
+              uuid, memory, utilization = devices[0]
+              if uuid not in os.environ["ENERGYOPS_ALLOWED_GPU_UUIDS"].split(","):
+                  raise RuntimeError("allocated GPU is outside the approved capacity pool: " + uuid)
+              processes = query("gpu_uuid,pid", "compute-apps")
+              if (float(memory) > 32 or float(utilization) != 0 or
+                      any(row[0] == uuid for row in processes)):
+                  raise RuntimeError("allocated GPU is already busy; refusing model startup: " + uuid)
+              print("ENERGYOPS_GPU_ASSIGNMENT " + json.dumps(
+                  {"uuid": uuid, "memoryMiBBeforeLoad": float(memory)}), flush=True)
+              os.execvp("python3", ["python3", "/opt/energyops/energyops-vllm-lifecycle.py",
+                                    "serve", *sys.argv[1:]])
+          args:
+            # Binding checks that this path ends with the revision named in benchmark.json.
+            - /models/${MODEL_REVISION}
+            - --served-model-name
+            - ${SERVED_MODEL_NAME}
+            - --tensor-parallel-size
+            - "1"
+            - --dtype
+            - bfloat16
+            - --gpu-memory-utilization
+            - "0.80"
+            - --max-model-len
+            - "4096"
+            - --max-num-seqs
+            - "256"
+            - --max-num-batched-tokens
+            - "8192"
+            - --no-enable-prefix-caching
+            - --enable-chunked-prefill
+            - --generation-config
+            - vllm
+            - --shutdown-timeout
+            - "45"
+          env:
+            - name: HF_HUB_OFFLINE
+              value: "1"
+            - name: TRANSFORMERS_OFFLINE
+              value: "1"
+            - name: ENERGYOPS_POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: ENERGYOPS_TARGET_UID
+              value: ${TARGET_UID}
+            - name: ENERGYOPS_EXIT_DIRECTORY
+              value: /var/lib/energyops/fixed-load-exits/${TARGET_UID}
+            - name: ENERGYOPS_EXIT_TIMEOUT_SECONDS
+              value: "90"
+            - name: ENERGYOPS_ALLOWED_GPU_UUIDS
+              value: ${ALLOWED_GPU_UUIDS}
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              cpu: "16"
+              memory: 64Gi
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "16"
+              memory: 64Gi
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - name: model
+              mountPath: /models/${MODEL_REVISION}
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+            - name: lifecycle
+              mountPath: /opt/energyops
+              readOnly: true
+            - name: exit-counters
+              mountPath: /var/lib/energyops/fixed-load-exits
+          readinessProbe:
+            httpGet:
+              path: /_energyops/ready
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 180
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+      volumes:
+        - name: lifecycle
+          configMap:
+            name: ${LIFECYCLE_CONFIGMAP}
+        - name: exit-counters
+          hostPath:
+            path: /var/lib/energyops/fixed-load-exits
+            type: DirectoryOrCreate
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
+        - name: model
+          hostPath:
+            path: ${MODEL_HOST_PATH}
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${DEPLOYMENT}
+  namespace: energyops
+spec:
+  selector:
+    app: ${DEPLOYMENT}
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

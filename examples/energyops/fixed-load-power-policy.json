@@ -1,0 +1,19 @@
+{
+  "sourceContract": "prometheus-gpu-power-watts-v1",
+  "serverAddress": "http://energyops-fixed-load-keda-metrics.energyops.svc:9090",
+  "metricJob": "gpu-utilization",
+  "identityJob": "kube-state-metrics",
+  "metricName": "DCGM_FI_DEV_POWER_USAGE",
+  "threshold": 250,
+  "maxPowerWatts": 1000,
+  "windowSeconds": 30,
+  "scrapeSeconds": 5,
+  "pollingSeconds": 15,
+  "upStabilizationSeconds": 0,
+  "downStabilizationSeconds": 60,
+  "upPods": 1,
+  "upPeriodSeconds": 15,
+  "downPods": 1,
+  "downPeriodSeconds": 60,
+  "metricMaxAgeSeconds": 10
+}

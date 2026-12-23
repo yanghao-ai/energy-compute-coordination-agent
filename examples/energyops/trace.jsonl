@@ -1,0 +1,1 @@
+{"requestID":"sample-0001","atSeconds":0,"prompt":"Explain why GPU energy should be measured over a complete workload, including idle and recovery periods.","maxTokens":128,"temperature":0,"seed":42,"expectedContains":"energy"}

@@ -1,0 +1,17 @@
+{
+  "meterID": "cpca-meter",
+  "scopeID": "qwen25-7b",
+  "node": "replace-with-gpu-node",
+  "mode": "per-model",
+  "gpuUUIDs": ["GPU-replace-a", "GPU-replace-b"],
+  "maxReadSkewSeconds": 2,
+  "dcgmEndpoint": "http://replace-with-dcgm-exporter-cluster-ip:9400/metrics",
+  "kubeconfig": "/replace/with/absolute/path/to/kubeconfig",
+  "context": "replace-with-context-name",
+  "namespace": "energyops",
+  "selector": "app=qwen25-7b",
+  "container": "vllm",
+  "checkpoint": "/var/lib/kubelet/device-plugins/kubelet_internal_checkpoint",
+  "inferencePort": 8000,
+  "skipTransitioning": true
+}

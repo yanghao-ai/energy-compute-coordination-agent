@@ -1,0 +1,43 @@
+# Go
+*.exe
+*.test
+*.out
+vendor/
+bin/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+/.tools/
+
+# Local projects and results
+/my-project/
+/runs/
+/experiment-runs/
+
+# Secrets
+*.env
+.env.*
+!.env.example
+!**/.env.example
+secrets/
+*.pem
+*.key
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

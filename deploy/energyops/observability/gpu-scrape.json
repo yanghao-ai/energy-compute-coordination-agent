@@ -1,0 +1,13 @@
+{
+  "job_name": "gpu-utilization",
+  "scrape_interval": "5s",
+  "scrape_timeout": "3s",
+  "static_configs": [],
+  "metric_relabel_configs": [
+    {
+      "source_labels": ["__name__", "namespace", "pod", "container"],
+      "action": "keep",
+      "regex": "(DCGM_FI_DEV_GPU_UTIL|DCGM_FI_DEV_TOTAL_ENERGY_CONSUMPTION);${NAMESPACE};${DEPLOYMENT}-.+;${CONTAINER}"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+# Prometheus that serves only the target's metrics to KEDA (groups K, G, V and W).
+# Fill ${DEPLOYMENT} with envsubst; energyops-enable-gpu-scrape.py adds the GPU jobs.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: energyops-fixed-load-keda-metrics
+  namespace: energyops
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+      scrape_timeout: 3s
+    scrape_configs:
+      - job_name: fixed-load-capacity
+        dns_sd_configs:
+          - names: [energyops-fixed-load-keda-targets.energyops.svc.cluster.local]
+            type: A
+            port: 8000
+            refresh_interval: 5s
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: energyops-fixed-load-keda-targets
+  namespace: energyops
+spec:
+  clusterIP: None
+  selector:
+    app: ${DEPLOYMENT}
+  ports:
+    - name: metrics
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: energyops-fixed-load-keda-metrics
+  namespace: energyops
+spec:
+  selector:
+    app: energyops-fixed-load-keda-metrics
+  ports:
+    - name: http
+      port: 9090
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: energyops-fixed-load-keda-metrics
+  namespace: energyops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: energyops-fixed-load-keda-metrics
+  template:
+    metadata:
+      labels:
+        app: energyops-fixed-load-keda-metrics
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prometheus
+          image: prom/prometheus@sha256:5c435642ca4d8427ca26f4901c11114023004709037880cd7860d5b7176aa731
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=24h
+            - --storage.tsdb.retention.size=128MB
+            - --query.max-concurrency=4
+          ports:
+            - name: http
+              containerPort: 9090
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+              readOnly: true
+            - name: data
+              mountPath: /prometheus
+      volumes:
+        - name: config
+          configMap:
+            name: energyops-fixed-load-keda-metrics
+        - name: data
+          emptyDir:
+            sizeLimit: 256Mi

@@ -1,0 +1,98 @@
+# Offline input example only. Names, digests and evidence are illustrative.
+# This file neither runs calibration nor grants Kubernetes authority.
+version: energyops-calibration-v1
+experimentID: calibration-example
+runID: simulation-example
+source: simulation
+identity:
+  model: example-generative-model
+  revision: example-weight-revision
+  servedModel: example-model
+  runtime: example-runtime
+  runtimeImage: example-runtime@sha256:example
+  # Digests bind the task, request distribution/generation/cache settings,
+  # tokenizer, template, routing and actual deployment configuration.
+  taskDigest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  requestDigest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  tokenizerDigest: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  templateDigest: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+  routingDigest: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+  deploymentSpecDigest: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  clusterID: example-cluster
+  namespace: example-namespace
+  deployment: example-deployment
+  targetUID: example-deployment-uid
+  hardware: example-accelerator
+  resources:
+    cpu: "16"
+    memory: 64Gi
+    nvidia.com/gpu: "1"
+  gpuResource: nvidia.com/gpu
+  gpusPerReplica: 1
+  gpuUUIDs: [GPU-example-a, GPU-example-b, GPU-example-c, GPU-example-d, GPU-example-e, GPU-example-f]
+  energySource: dcgm-cumulative-joules
+  tokenSource: per-pod-output-token-counter
+# These are replaceable inputs, not framework limits.
+requestedReplicas: 2
+replicas: [2, 4, 6]
+load:
+  mode: explicit
+  qps: [10, 20.5, 40]
+  resolution: 0.1
+  # Rounding applies only to generated interval points; explicit QPS stay unchanged.
+  rounding: floor
+  # Counts all replica/QPS/repeat cells, including exclusions.
+  maxCells: 512
+  order: rotate
+  seed: 7
+capacity:
+  mode: import
+  # Overall admission ceiling for this matching model/task/layout; zero adds no ceiling.
+  # Supply the limit measured for your own instance.
+  # Per-replica capacity, SLO and steady gates remain mandatory below the ceiling.
+  maxSupportedQPS: 0
+  # Zero requires exact lookup; 1 also accepts a reference up to 1 QPS away.
+  # This is a capacity-reference rule, not energy interpolation or load rounding.
+  maxReferenceGapQPS: 0
+  evidence:
+    - id: example-capacity
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+protocol:
+  preparationTimeout: 11m
+  readyTimeout: 4m
+  warmupTimeout: 3m
+  warmupRequests: 200
+  warmupConcurrency: 8
+  steadyWindow: 3m
+  queueBlocks: 6
+  maxQueueGrowth: 0
+  resultTimeout: 1m
+  measurement: 3m
+  drain: 30s
+  sampleInterval: 2s
+  maxSourceAge: 5s
+  maxReadSkew: 2s
+  requestTimeout: 1m
+  maxInflight: 256
+  maxSendLag: 2s
+  maxTemperatureC: 85
+  repeats: 3
+slo:
+  ttftP99MaxMs: 2000
+  tpotP99MaxMs: 100
+  minCompletionRate: 0.99
+  minGoodputRate: 0.95
+  window: 1m
+  step: 30s
+  minRequests: 100
+# Later admission code may select only from confirmed matching evidence.
+# Referencing this illustrative object does not confirm capacity.
+admission:
+  enabled: true
+  candidateOrder: [4, 6]
+  capacityRefs:
+    - id: example-capacity
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+execution:
+  enabled: false
+evidenceDirectory: ./calibration-evidence

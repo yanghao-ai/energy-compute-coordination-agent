@@ -1,0 +1,20 @@
+Energy-Compute Coordination Agent
+Copyright 2026 Aitra Contributors
+
+This product includes software from the following projects, all under the
+Apache License, Version 2.0:
+
+Aitra Meter
+  https://github.com/aitra-ai/aitra-meter
+  Commit fd7c25fe94d43895e5e594ec365911a76c0ec3a2
+  Copyright 2026 Aitra Contributors
+  Used in internal/meter; see internal/meter/NOTICE and internal/meter/UPSTREAM.json.
+
+AIBrix
+  https://github.com/vllm-project/aibrix
+  Commit afdb4791527e6039df391cd8a811b6e6c682c975
+  Used in scripts/lib/energyops_aibrix_solver; see the NOTICE file in that folder.
+  solver.py and util.py are unmodified. They contain code from Melange by Tyler Griggs.
+
+The programs in the release archives also contain Go and Go modules of other projects.
+Each archive holds their license texts in the folder third-party-licenses.

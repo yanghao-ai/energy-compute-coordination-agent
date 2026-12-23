@@ -1,0 +1,65 @@
+name: Bug report
+description: Something fails or does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search the existing issues first. Do not report security problems here, see
+        [SECURITY.md](https://github.com/aitra-ai/energy-compute-coordination-agent/blob/main/SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or the commit (`git rev-parse HEAD`)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Part
+      options:
+        - Calibration (energyops-project.py, energyops-benchmark.py)
+        - Controller or experiment driver (P, P-f, F)
+        - KEDA groups (K, G, V, W)
+        - AIBrix group (A)
+        - Priority group (R)
+        - Power and clock groups (Z, P-f)
+        - Meter (cpca-meter, cpca-observe)
+        - Dashboard
+        - Kubernetes manifests
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The command you ran, what you expected and what you got instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: |
+        The error message and, if there are any, `summary.json` from the run folder and the log `NAME.progress.jsonl` next to it.
+        Remove tokens, addresses and names that you do not want to publish.
+      render: shell
+
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      placeholder: "2 x NVIDIA L40S, driver 570.86.15"
+
+  - type: input
+    id: software
+    attributes:
+      label: Kubernetes, container runtime and vLLM
+      placeholder: "Kubernetes 1.32, containerd 2.0, vLLM 0.19.0"

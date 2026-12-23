@@ -1,0 +1,78 @@
+{
+  "version": "energyops-manual-dynamic-presets-v1",
+  "project": "/path/to/workspace",
+  "binary": {
+    "id": "/path/to/bin/energyops",
+    "sha256": "sha256-of-that-file"
+  },
+  "formalTrace": {
+    "id": "/path/to/runs/reference-p/formal-trace-index.jsonl",
+    "sha256": "sha256-of-that-file"
+  },
+  "experiment": {
+    "qpsStages": 4,
+    "measurementSeconds": 720,
+    "drainSeconds": 60,
+    "grantSeconds": 1800
+  },
+  "groups": {
+    "P": {
+      "python": "/path/to/venv/bin/python3",
+      "initialReplicaTemplates": {
+        "1": "2"
+      },
+      "inputs": {
+        "2": {
+          "id": "/path/to/inputs/P-2.json",
+          "sha256": "sha256-of-that-file"
+        }
+      }
+    },
+    "A": {
+      "python": "/path/to/venv-aibrix/bin/python3",
+      "inputs": {
+        "2": {
+          "id": "/path/to/inputs/A-2.json",
+          "sha256": "sha256-of-that-file"
+        }
+      }
+    },
+    "K": {
+      "python": "/path/to/venv/bin/python3",
+      "inputs": {
+        "2": {
+          "id": "/path/to/inputs/K-2.json",
+          "sha256": "sha256-of-that-file"
+        }
+      }
+    },
+    "W": {
+      "python": "/path/to/venv/bin/python3",
+      "powerThreshold": 250,
+      "inputs": {
+        "2": {
+          "id": "/path/to/inputs/W-2.json",
+          "sha256": "sha256-of-that-file"
+        }
+      }
+    },
+    "Z": {
+      "python": "/path/to/venv-zeus/bin/python3",
+      "inputs": {
+        "2": {
+          "id": "/path/to/inputs/Z-2.json",
+          "sha256": "sha256-of-that-file"
+        }
+      }
+    },
+    "R": {
+      "python": "/path/to/venv/bin/python3",
+      "inputs": {
+        "2": {
+          "id": "/path/to/inputs/R-2.json",
+          "sha256": "sha256-of-that-file"
+        }
+      }
+    }
+  }
+}

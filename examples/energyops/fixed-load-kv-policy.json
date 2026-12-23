@@ -1,0 +1,18 @@
+{
+  "sourceContract": "prometheus-kv-cache-v1",
+  "serverAddress": "http://energyops-fixed-load-keda-metrics.energyops.svc:9090",
+  "metricJob": "fixed-load-capacity",
+  "metricName": "vllm:kv_cache_usage_perc",
+  "identityJob": "kube-state-metrics",
+  "windowSeconds": 30,
+  "scrapeSeconds": 5,
+  "threshold": 0.7,
+  "pollingSeconds": 15,
+  "upStabilizationSeconds": 0,
+  "downStabilizationSeconds": 60,
+  "upPods": 1,
+  "upPeriodSeconds": 15,
+  "downPods": 1,
+  "downPeriodSeconds": 60,
+  "metricMaxAgeSeconds": 10
+}

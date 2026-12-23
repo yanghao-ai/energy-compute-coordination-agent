@@ -1,0 +1,12 @@
+Aitra Meter
+Repository: https://github.com/aitra-ai/aitra-meter
+Commit: fd7c25fe94d43895e5e594ec365911a76c0ec3a2
+Copyright 2026 Aitra Contributors
+Licensed under Apache-2.0; see the LICENSE file at the root of this repository.
+
+internal/meter/provider and internal/meter/proto contain unchanged code of Aitra Meter,
+except for import paths and the additional files listed in UPSTREAM.json.
+discovery.go and aggregation are adapted from it.
+
+Everything else in internal/meter was written for this project. The snapshot API is not
+part of Aitra Meter.

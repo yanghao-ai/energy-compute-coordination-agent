@@ -1,0 +1,103 @@
+# kube-state-metrics limited to this namespace: maps GPUs to Pods for groups G, V and W.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: energyops-gpu-identity
+  namespace: energyops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: energyops-gpu-identity
+  namespace: energyops
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: energyops-gpu-identity
+  namespace: energyops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: energyops-gpu-identity
+subjects:
+  - kind: ServiceAccount
+    name: energyops-gpu-identity
+    namespace: energyops
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: energyops-gpu-identity
+  namespace: energyops
+spec:
+  selector:
+    app: energyops-gpu-identity
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: energyops-gpu-identity
+  namespace: energyops
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: energyops-gpu-identity
+  template:
+    metadata:
+      labels:
+        app: energyops-gpu-identity
+    spec:
+      serviceAccountName: energyops-gpu-identity
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kube-state-metrics
+          image: registry.k8s.io/kube-state-metrics/kube-state-metrics@sha256:db384bf43222b066c378e77027a675d4cd9911107adba46c2922b3a55e10d6fb
+          imagePullPolicy: IfNotPresent
+          args:
+            - --namespaces=energyops
+            - --resources=pods,replicasets,deployments
+            - --metric-allowlist=kube_pod_info,kube_pod_owner,kube_pod_status_ready,kube_pod_deletion_timestamp,kube_pod_container_resource_limits,kube_replicaset_owner,kube_deployment_spec_replicas,kube_deployment_status_replicas_available
+          ports:
+            - name: metrics
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

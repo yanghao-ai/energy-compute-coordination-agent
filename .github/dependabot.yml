@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      all-go:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /scripts/requirements
+    schedule:
+      interval: weekly
+    ignore:
+      # Zeus power profiles record the Zeus version; a new version makes them invalid.
+      - dependency-name: zeus
+
+  - package-ecosystem: npm
+    directory: /showcase-dashboard
+    schedule:
+      interval: weekly
+    groups:
+      all-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      all-actions:
+        patterns: ["*"]
