@@ -19,20 +19,13 @@ CPCA is part of the Aitra ecosystem. Its meter extends [Aitra Meter](https://git
 
 ## How it works
 
-```
-                    the same requests for every policy
-                                   │
-                                   ▼
- ┌──────────────────────┐   scale   ┌──────────────────────────┐
- │ energyops            │ ────────► │ Deployment with vLLM     │
- │ runs one policy      │           │ one GPU per replica      │
- └──────────▲───────────┘           └────────────┬─────────────┘
-            │ snapshots                          │ tokens, queues
-            │                                    ▼
- ┌──────────┴───────────┐  energy   ┌──────────────────────────┐
- │ cpca-meter           │ ◄──────── │ DCGM exporter            │
- │ joules per token     │           │ kubelet GPU assignments  │
- └──────────────────────┘           └──────────────────────────┘
+```mermaid
+flowchart LR
+    requests["the same requests for every policy"] --> vllm["Deployment with vLLM<br/>one GPU per replica"]
+    energyops["energyops<br/>runs one policy"] -- "scale" --> vllm
+    vllm -- "tokens, queues" --> meter["cpca-meter<br/>joules per token"]
+    dcgm["DCGM exporter<br/>kubelet GPU assignments"] -- "energy" --> meter
+    meter -- "snapshots" --> energyops
 ```
 
 1. **Measure.** `cpca-meter` reads the energy counters of each GPU and the token counters of each vLLM Pod, and
