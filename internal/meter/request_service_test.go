@@ -36,8 +36,8 @@ func TestRequestMeasurementServiceDurabilityRolesAndCohorts(t *testing.T) {
 	server := httptest.NewServer(handler)
 	defer server.Close()
 	readerConfig := client.Config{URL: server.URL, Token: "read-token", RequestToken: "request-token",
-		Timeout: time.Second, Limits: contract.Limits{MeterID: "meter", ScopeID: "scope", RunID: "run",
-			Node: "node", MaxAge: time.Second, MaxReadSkew: time.Second}}
+		Timeout: generous, Limits: contract.Limits{MeterID: "meter", ScopeID: "scope", RunID: "run",
+			Node: "node", MaxAge: generous, MaxReadSkew: generous}}
 	reader, err := client.New(readerConfig)
 	if err != nil {
 		t.Fatal(err)

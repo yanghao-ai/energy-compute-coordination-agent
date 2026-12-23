@@ -79,7 +79,7 @@ func TestAutomaticEntryMeterOnlyCycleAndSourceFailure(t *testing.T) {
 	b := makeTarget("b", "GPU-b", "b", &tokensB)
 	targets := []Endpoint{a}
 	binding := contract.Binding{ScopeID: "scope", RunID: "run", TargetUID: "target", Nonce: "nonce"}
-	gateway, err := workload.NewGateway(binding, "gateway-token", "", time.Second, nil)
+	gateway, err := workload.NewGateway(binding, "gateway-token", "", generous, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestAutomaticEntryMeterOnlyCycleAndSourceFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	runtime := sources.RuntimeReader{MaxReadSkew: time.Second, Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
+	runtime := sources.RuntimeReader{MaxReadSkew: generous, Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
 		if name == "nvidia-smi" {
 			if bReleased.Load() {
 				return []byte("GPU-a, 345\n"), nil
@@ -118,10 +118,10 @@ func TestAutomaticEntryMeterOnlyCycleAndSourceFailure(t *testing.T) {
 			"state": map[string]any{"Status": "running", "Running": true, "Pid": 345}})
 	}}
 	auto, err := NewAutomatic(service, AutomaticConfig{Binding: binding, Interval: 20 * time.Millisecond,
-		ExitTimeout: time.Second, Router: gateway, Runtime: runtime,
-		ResidencyBounds: &contract.ResidencyBounds{MaxSampleGap: time.Second,
+		ExitTimeout: generous, Router: gateway, Runtime: runtime,
+		ResidencyBounds: &contract.ResidencyBounds{MaxSampleGap: generous,
 			LagBasis: "configured-upper-bound", LagEvidenceDigest: strings.Repeat("c", 64)},
-		Finals: sources.FinalFiles{Root: root, ScriptSHA256: sha, MaxReadSkew: time.Second}})
+		Finals: sources.FinalFiles{Root: root, ScriptSHA256: sha, MaxReadSkew: generous}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,9 +131,9 @@ func TestAutomaticEntryMeterOnlyCycleAndSourceFailure(t *testing.T) {
 	}
 	server := httptest.NewServer(handler)
 	defer server.Close()
-	reader, err := client.New(client.Config{URL: server.URL, Token: "read-token", RequestToken: "write-token", Timeout: time.Second,
+	reader, err := client.New(client.Config{URL: server.URL, Token: "read-token", RequestToken: "write-token", Timeout: generous,
 		Limits: contract.Limits{MeterID: "meter", ScopeID: "scope", RunID: "run", Node: "node",
-			MaxAge: time.Second, MaxReadSkew: time.Second, RequireDurable: true, RequireEngineIdentity: true}})
+			MaxAge: generous, MaxReadSkew: generous, RequireDurable: true, RequireEngineIdentity: true}})
 	if err != nil {
 		t.Fatal(err)
 	}

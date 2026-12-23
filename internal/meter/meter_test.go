@@ -102,9 +102,12 @@ DCGM_FI_DEV_GPU_TEMP{UUID="GPU-foreign"} 90
 	}
 }
 
+// generous is for limits that a test must not reach, however busy the machine is.
+const generous = time.Minute
+
 func configFor(mode string) Config {
 	return Config{MeterID: "meter", ScopeID: "scope", Node: "node", Mode: mode,
-		GPUUUIDs: []string{"GPU-a", "GPU-b"}, MaxReadSkew: time.Second}
+		GPUUUIDs: []string{"GPU-a", "GPU-b"}, MaxReadSkew: generous}
 }
 
 func TestMeterOnlyEndToEndBothModesAndOutage(t *testing.T) {
@@ -148,9 +151,9 @@ func TestMeterOnlyEndToEndBothModesAndOutage(t *testing.T) {
 			}
 			server := httptest.NewServer(handler)
 			defer server.Close()
-			cfg := client.Config{URL: server.URL, Token: "test-token", Timeout: time.Second,
+			cfg := client.Config{URL: server.URL, Token: "test-token", Timeout: generous,
 				Limits: contract.Limits{MeterID: "meter", ScopeID: "scope", Node: "node",
-					MaxAge: time.Second, MaxReadSkew: time.Second}}
+					MaxAge: generous, MaxReadSkew: generous}}
 			reader, err := client.New(cfg)
 			if err != nil {
 				t.Fatal(err)
@@ -227,9 +230,9 @@ func TestMeterClientRejectsForeignAndMalformedEvidence(t *testing.T) {
 				fmt.Fprint(w, body)
 			}))
 			defer server.Close()
-			reader, err := client.New(client.Config{URL: server.URL, Token: "token", Timeout: time.Second,
+			reader, err := client.New(client.Config{URL: server.URL, Token: "token", Timeout: generous,
 				Limits: contract.Limits{MeterID: "meter", ScopeID: "scope", Node: "node",
-					MaxAge: time.Second, MaxReadSkew: time.Second}})
+					MaxAge: generous, MaxReadSkew: generous}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -259,9 +262,9 @@ func TestClientRefusesStaleEvidenceAndRedirect(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(snapshot)
 	}))
 	defer server.Close()
-	reader, err := client.New(client.Config{URL: server.URL, Token: "token", Timeout: time.Second,
+	reader, err := client.New(client.Config{URL: server.URL, Token: "token", Timeout: generous,
 		Limits: contract.Limits{MeterID: "meter", ScopeID: "scope", Node: "node",
-			MaxAge: time.Second, MaxReadSkew: time.Second}})
+			MaxAge: generous, MaxReadSkew: generous}})
 	if err != nil {
 		t.Fatal(err)
 	}

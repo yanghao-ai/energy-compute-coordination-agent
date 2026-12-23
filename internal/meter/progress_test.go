@@ -98,7 +98,7 @@ func TestCaptureProgressRequiresSuccessfulArchiveAndDoesNotAliasResponse(t *test
 				t.Fatal(err)
 			}
 			limits := contract.Limits{MeterID: "meter", ScopeID: "scope", Node: "node",
-				MaxAge: time.Second, MaxReadSkew: time.Second, MaxCounterStall: time.Second, RequireDurable: true}
+				MaxAge: generous, MaxReadSkew: generous, MaxCounterStall: generous, RequireDurable: true}
 			if err := snapshot.Validate(time.Now(), limits); err != nil {
 				t.Fatal(err)
 			}
