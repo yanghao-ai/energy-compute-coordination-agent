@@ -1,0 +1,16 @@
+name: Question
+description: Ask how something works or how to use it. English and Chinese are both fine.
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Remove tokens, addresses and names that you do not want to publish.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: What have you read or tried so far?

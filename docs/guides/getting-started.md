@@ -23,7 +23,7 @@ python3 -m venv .venv
 pip install -r scripts/requirements/requirements-benchmark.txt
 ```
 
-The archives on the [releases page](https://github.com/aitra-ai/energy-compute-coordination-agent/releases) already contain
+The archives on the [releases page](../../../../releases) already contain
 the programs in `bin/`. With one of them you need no Go, and you skip the first line.
 
 ## 2. Create a project folder

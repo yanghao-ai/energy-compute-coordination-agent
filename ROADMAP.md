@@ -1,7 +1,7 @@
 # Roadmap
 
 These are ideas for later versions, in no particular order. None of them has a date. The
-[issues](https://github.com/aitra-ai/energy-compute-coordination-agent/issues) show what is being worked on, and the
+[issues](../../issues) show what is being worked on, and the
 [changelog](CHANGELOG.md) shows what is done.
 
 ## Evidence
@@ -27,5 +27,5 @@ These are ideas for later versions, in no particular order. None of them has a d
 - Monitoring of whole clusters. [Aitra Meter](https://github.com/aitra-ai/aitra-meter) does that.
 - A gateway for production traffic.
 
-To propose something, [open an issue](https://github.com/aitra-ai/energy-compute-coordination-agent/issues/new/choose) and
+To propose something, [open an issue](../../issues/new/choose) and
 describe what you need it for.

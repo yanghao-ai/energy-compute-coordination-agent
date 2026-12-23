@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Please search the existing issues first. Do not report security problems here, see
-        [SECURITY.md](https://github.com/aitra-ai/energy-compute-coordination-agent/blob/main/SECURITY.md).
+        [SECURITY.md](../blob/main/SECURITY.md).
 
   - type: input
     id: version

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The [roadmap](https://github.com/aitra-ai/energy-compute-coordination-agent/blob/main/ROADMAP.md) lists known ideas.
+        The [roadmap](../blob/main/ROADMAP.md) lists known ideas.
 
   - type: textarea
     id: use-case

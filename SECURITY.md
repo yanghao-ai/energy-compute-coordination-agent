@@ -3,7 +3,7 @@
 ## Report a vulnerability
 
 Please do not open a public issue. Use **Report a vulnerability** on the
-[security page](https://github.com/aitra-ai/energy-compute-coordination-agent/security) of this repository. Only the
+[security page](../../security) of this repository. Only the
 maintainers can read these reports.
 
 Tell us which version you use, what an attacker could do, and how to reproduce it.

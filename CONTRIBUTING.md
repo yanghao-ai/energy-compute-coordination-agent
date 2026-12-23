@@ -10,7 +10,7 @@ You need Go 1.26, Python 3.10 or newer, and Node.js 22.18 or newer for the dashb
 Python tests and the tests of the meter run nowhere else.
 
 ```bash
-git clone https://github.com/aitra-ai/energy-compute-coordination-agent.git
+git clone https://github.com/YOUR-NAME/energy-compute-coordination-agent.git   # your fork
 cd energy-compute-coordination-agent
 
 python3 -m venv .venv
