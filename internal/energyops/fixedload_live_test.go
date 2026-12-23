@@ -107,7 +107,7 @@ func TestPreparationWaitDoesNotAcquireUnreadyReplicas(t *testing.T) {
 				}
 				return true, current, nil
 			})
-			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
 			if err := run.waitReady(ctx); err != nil {
 				t.Fatal(err)
@@ -122,10 +122,10 @@ func TestPreparationWaitDoesNotAcquireUnreadyReplicas(t *testing.T) {
 func TestPPreparationRequiresFullSteadyWindowAfterRejectedSample(t *testing.T) {
 	run, client, driver := preparationWaitFixture(t, "P")
 	run.result.InitialReplicasSeen = 3
-	run.cfg.Protocol.PreparationTimeout = Duration(time.Second)
-	run.cfg.Protocol.ReadyTimeout = Duration(time.Second)
-	run.cfg.Protocol.WarmupTimeout = Duration(time.Second)
-	run.cfg.Protocol.SteadyWindow = Duration(time.Second)
+	run.cfg.Protocol.PreparationTimeout = Duration(time.Minute)
+	run.cfg.Protocol.ReadyTimeout = Duration(time.Minute)
+	run.cfg.Protocol.WarmupTimeout = Duration(time.Minute)
+	run.cfg.Protocol.SteadyWindow = Duration(time.Minute)
 	d, _ := client.AppsV1().Deployments("test").Get(context.Background(), "model", metav1.GetOptions{})
 	client.PrependReactor("get", "deployments", func(action ktesting.Action) (bool, runtime.Object, error) {
 		if action.GetSubresource() == "scale" {
@@ -136,24 +136,27 @@ func TestPPreparationRequiresFullSteadyWindowAfterRejectedSample(t *testing.T) {
 	})
 	driver.allowStart = true
 	valid := driver.sample
-	origin := time.Now().UTC().Add(-3 * time.Second)
+	origin := time.Now().UTC().Add(-3 * time.Minute)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	driver.sample = func(call int) (FixedLoadLiveSample, error) {
 		s, err := valid(call)
+		if call == 5 { // two good samples followed the rejected one and did not end the wait
+			cancel()
+		}
 		if call == 2 {
 			s.StartedAt = s.At.Add(-3 * time.Second)
 		} else if call > 2 {
 			s.LoadStartedAt, s.QueuesStable = origin, true
-			s.Quality = FixedLoadLiveQuality{BeginAt: s.At.Add(-2 * time.Second), EndAt: s.At,
+			s.Quality = FixedLoadLiveQuality{BeginAt: s.At.Add(-2 * time.Minute), EndAt: s.At,
 				Expected: run.cfg.SLO.MinRequests, Completed: run.cfg.SLO.MinRequests,
 				SuccessRate: 1, GoodputRate: 1, RollingPass: true}
 		}
 		return s, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
-	defer cancel()
 	err := run.run(ctx)
-	if !errors.Is(err, context.DeadlineExceeded) || !run.result.T0.IsZero() || run.formal != nil ||
-		run.preparationSampleRejectedAt.IsZero() || driver.calls < 3 {
+	if !errors.Is(err, context.Canceled) || !run.result.T0.IsZero() || run.formal != nil ||
+		run.preparationSampleRejectedAt.IsZero() || driver.calls != 5 {
 		t.Fatalf("P bypassed a fresh full steady window after rejection: calls=%d err=%v", driver.calls, err)
 	}
 }
@@ -178,7 +181,7 @@ func TestPreparationWaitDiscardsTransientAcquisitionsAndRecovers(t *testing.T) {
 					}
 					return s, err
 				}
-				ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+				ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 				defer cancel()
 				if err := run.waitReady(ctx); err != nil {
 					t.Fatal(err)
@@ -238,7 +241,7 @@ func TestPreparationWaitCannotExtendItsDeadline(t *testing.T) {
 				s.StartedAt = s.At.Add(-3 * time.Second)
 				return s, err
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+			ctx, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
 			defer cancel()
 			if err := run.waitReady(ctx); !errors.Is(err, context.DeadlineExceeded) {
 				t.Fatalf("preparation did not stop at its deadline: %v", err)

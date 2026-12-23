@@ -42,9 +42,10 @@ func TestZeusPreparesInitialReplicasBeforeArmingPowerAndForbidsFormalScale(t *te
 			from := 5 - initial
 			run.cfg.Request.InitialReplicas = initial
 			run.cfg.Request.AllowedReplicas = []int{initial}
-			run.cfg.Protocol.PreparationTimeout = Duration(time.Second)
-			run.cfg.Protocol.ReadyTimeout = Duration(time.Second)
-			run.cfg.Protocol.WarmupTimeout = Duration(time.Second)
+			// Never reached; a busy machine can need more than a second for these steps.
+			run.cfg.Protocol.PreparationTimeout = Duration(time.Minute)
+			run.cfg.Protocol.ReadyTimeout = Duration(time.Minute)
+			run.cfg.Protocol.WarmupTimeout = Duration(time.Minute)
 			run.result.InitialReplicasSeen, run.target = from, from
 			ctx := context.Background()
 			deployment, _ := client.AppsV1().Deployments("test").Get(ctx, "model", metav1.GetOptions{})
