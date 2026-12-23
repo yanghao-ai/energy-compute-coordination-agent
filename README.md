@@ -1,6 +1,6 @@
 # Energy-Compute Coordination Agent
 
-> Runs an LLM service on the replica count that its own measurements show to be the most energy-efficient, and tests that choice against eight other policies.
+> Energy-aware scaling for LLM inference on Kubernetes: measure the energy, choose the replica count from the measurements, and check the choice against other policies on the same requests.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main&event=push)](../../actions/workflows/ci.yml)
@@ -15,7 +15,8 @@ It also answers the question that follows: does this save energy compared with w
 experiment driver sends the same requests to the same model under other policies, such as KEDA, a GPU power cap
 or a fixed replica count, and records energy, latency and errors for each of them in the same way.
 
-CPCA is part of the Aitra ecosystem. Its meter extends [Aitra Meter](https://github.com/aitra-ai/aitra-meter).
+CPCA is part of the Aitra ecosystem. Its meter is built in and extends [Aitra Meter](https://github.com/aitra-ai/aitra-meter).
+It needs no other Aitra service and keeps the `aitra_` metric names.
 
 ## How it works
 
@@ -24,35 +25,43 @@ CPCA is part of the Aitra ecosystem. Its meter extends [Aitra Meter](https://git
   <img src="docs/images/overview-light.svg" width="100%" alt="The driver sends the same requests to a vLLM Deployment under every policy. cpca-meter combines the token counts of vLLM with the GPU energy from DCGM. energyops reads its snapshots and scales the Deployment.">
 </picture>
 
-1. **Measure.** `cpca-meter` reads the energy counters of each GPU and the token counters of each vLLM Pod, and
-   uses the kubelet's records to tell which GPU belongs to which Pod.
-2. **Calibrate.** A benchmark finds out how many requests per second each replica count can serve within the
-   latency limits, and measures joules per token for each load and replica count.
+1. **Measure.** `cpca-meter` reads the energy counters of each GPU and the token and queue metrics of each vLLM Pod.
+   The records of the kubelet and the container runtime tell which GPU belongs to which Pod. It serves all of this
+   as one snapshot and can store the snapshots in SQLite.
+2. **Calibrate.** A benchmark freezes your prompts, finds out how many requests per second each replica count can
+   serve within the latency limits, and measures joules per token for each load and replica count. The result is a
+   profile that you can use again.
 3. **Decide.** The controller only uses points that were measured and passed. If the load was measured exactly,
    it takes the replica count with the lowest joules per token. Otherwise it takes the smallest count whose
-   confirmed capacity covers the load. If no count covers the load, it refuses to act.
-4. **Compare.** The driver repeats the same requests with another policy and checks that both runs are
-   comparable before it reports a difference.
-
-Most commands only check their inputs until you add `--execute`. The [command reference](docs/reference/commands.md)
-names the exceptions.
+   confirmed capacity covers the load. Under changing load it first extrapolates a rising request rate and adds a
+   safety margin, 1 request per second by default. If no count covers the load, it refuses to act.
+4. **Act safely.** Most commands only check their inputs until you approve the action with `--execute`; the
+   [command reference](docs/reference/commands.md) names the exceptions. A run is limited to one Deployment, the
+   replica counts you allow and a fixed time. A Kubernetes Lease lets only one run control a Deployment at a time.
+5. **Compare.** The driver repeats the same requests with another policy and checks that both runs are
+   comparable before it reports a difference. The dashboard shows up to four dynamic-load runs side by side.
 
 ## Policies
 
-The code calls each policy a group and gives it a letter.
+The code calls each policy a group and gives it a letter. These are the six main groups:
 
-| Group | Replica count | Decides by | Guide |
+| Group | Policy | Replica count set by | Guide |
 | --- | --- | --- | --- |
-| **P** | CPCA | measured energy and capacity, request rate and its trend | [Getting started](docs/guides/getting-started.md), [dynamic load](docs/guides/dynamic-load.md) |
-| **P-f** | CPCA | as P, and also sets a measured GPU clock | [GPU power and clocks](docs/guides/gpu-power.md) |
-| **F** | fixed | nothing; the plain baseline | [Getting started](docs/guides/getting-started.md) |
-| **K** | KEDA | requests waiting in the vLLM queue | [KEDA](docs/guides/keda.md) |
-| **G** | KEDA | GPU utilization | [KEDA](docs/guides/keda.md) |
-| **V** | KEDA | KV-cache usage | [KEDA](docs/guides/keda.md) |
-| **W** | KEDA | GPU power draw | [KEDA](docs/guides/keda.md) |
-| **A** | AIBrix solver | lowest GPU cost for the observed rate and request lengths | [AIBrix](docs/guides/aibrix.md) |
-| **R** | fixed | serves live requests before batch requests | [Request priority](docs/guides/priority.md) |
-| **Z** | fixed | Zeus picks a GPU power limit for the request rate | [GPU power and clocks](docs/guides/gpu-power.md) |
+| **P** | CPCA: measured energy and capacity, request rate and its trend | CPCA | [Getting started](docs/guides/getting-started.md), [dynamic load](docs/guides/dynamic-load.md) |
+| **K** | KEDA on the number of requests waiting in vLLM | KEDA | [KEDA](docs/guides/keda.md) |
+| **W** | KEDA on GPU power | KEDA | [KEDA](docs/guides/keda.md) |
+| **A** | AIBrix solver: lowest GPU cost for the observed rate and request lengths | AIBrix solver | [AIBrix](docs/guides/aibrix.md) |
+| **R** | vLLM priorities: live requests before batch requests | fixed | [Request priority](docs/guides/priority.md) |
+| **Z** | Zeus: a GPU power limit chosen for the request rate | fixed | [GPU power and clocks](docs/guides/gpu-power.md) |
+
+Four more groups help to explain a result:
+
+| Group | Policy | Replica count set by | Guide |
+| --- | --- | --- | --- |
+| **F** | nothing changes; the plain baseline | fixed | [Getting started](docs/guides/getting-started.md) |
+| **G** | KEDA on GPU utilization | KEDA | [KEDA](docs/guides/keda.md) |
+| **V** | KEDA on KV-cache usage | KEDA | [KEDA](docs/guides/keda.md) |
+| **P-f** | as P, and also sets a measured GPU clock | CPCA | [GPU power and clocks](docs/guides/gpu-power.md) |
 
 P and P-f are this project's own controller. The others are baselines, built with the original KEDA, AIBrix,
 Zeus and vLLM components.
@@ -86,6 +95,24 @@ Then:
 2. Follow [getting started](docs/guides/getting-started.md): calibrate the model, run P against the fixed and the
    KEDA baseline, and compare the results.
 
+One command leads through the whole experiment:
+
+```bash
+project() { python3 scripts/energyops-project.py --project my-project/project.json "$@"; }
+
+project doctor                # are all tools installed?
+project prepare               # freeze the prompts
+project plan                  # check the benchmark; sends nothing
+project calibrate --execute   # measure capacity and energy
+project analyze               # recalculate the results from the raw files
+project profile               # write the profile for the controller
+
+project run --group P --qps 5 --replicas 2 --allowed-replicas 1 2            # check only
+project run --group P --qps 5 --replicas 2 --allowed-replicas 1 2 --execute  # run
+```
+
+The guide explains the files these commands need and one step between the calibration and the first run.
+
 The calibration takes time: it measures each load for three minutes, three times, for every replica count. The
 example configuration stops after five hours at the latest.
 
@@ -93,8 +120,9 @@ example configuration stops after five hours at the latest.
 
 This is an early version (0.x). Commands and file formats can still change.
 
-- **There are no results from real GPUs yet.** This version was checked with automated tests and on a simulated GPU
-  node. This repository therefore does not say how much energy CPCA saves. Measure it on your own hardware.
+- **This repository does not contain results from real GPUs yet.** This version was checked with automated tests and
+  on a simulated GPU node. The documentation therefore does not say how much energy CPCA saves. Measure it on
+  your own hardware.
 - **It is an experiment system.** The controller works for the length of a run that you start. It is not an
   operator that scales a service around the clock.
 - It supports vLLM on one node, with one whole NVIDIA GPU per replica. MIG, shared GPUs and replicas with several
