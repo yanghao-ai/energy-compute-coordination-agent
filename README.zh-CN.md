@@ -3,7 +3,7 @@
 > 按实测结果，让大模型服务运行在最省电的副本数上，并用同样的请求与另外八种策略对比，检验是否真的省电。
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/aitra-ai/energy-compute-coordination-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/aitra-ai/energy-compute-coordination-agent/actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 [English](README.md) | 简体中文
 

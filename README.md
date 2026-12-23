@@ -3,7 +3,7 @@
 > Runs an LLM service on the replica count that its own measurements show to be the most energy-efficient, and tests that choice against eight other policies.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/aitra-ai/energy-compute-coordination-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/aitra-ai/energy-compute-coordination-agent/actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 English | [简体中文](README.zh-CN.md)
 
