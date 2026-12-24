@@ -24,13 +24,13 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
-	meter "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/aggregation"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/evidence"
-	measurementv1 "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/proto/measurement/v1"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/sources"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/workload"
+	meter "github.com/aitra-ai/compute-power-coordination-agent/internal/meter"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/aggregation"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/evidence"
+	measurementv1 "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/proto/measurement/v1"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/sources"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/workload"
 )
 
 type config struct {

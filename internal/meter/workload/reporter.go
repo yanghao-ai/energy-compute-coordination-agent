@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 // Sink is implemented by the Meter-only HTTP client.

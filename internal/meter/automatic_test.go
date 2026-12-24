@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/client"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/evidence"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/sources"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/workload"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/client"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/evidence"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/sources"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/workload"
 )
 
 type autoInventory struct{ targets *[]Endpoint }

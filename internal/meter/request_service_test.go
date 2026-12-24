@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/client"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/evidence"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/energy/dcgm"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/client"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/evidence"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/energy/dcgm"
 )
 
 func TestRequestMeasurementServiceDurabilityRolesAndCohorts(t *testing.T) {

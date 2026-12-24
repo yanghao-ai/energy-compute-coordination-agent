@@ -12,8 +12,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
-	measurementv1 "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/proto/measurement/v1"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
+	measurementv1 "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/proto/measurement/v1"
 )
 
 type captureAggregationServer struct {

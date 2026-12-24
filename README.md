@@ -3,7 +3,7 @@
 > Closed-loop compute-power coordination for LLM inference on Kubernetes: measure energy per output token (`J/token`), scale GPU replicas within latency SLO bounds using measured efficiency profiles, and benchmark fairly against mainstream policies on the exact same request trace.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/yanghao-ai/energy-compute-coordination-agent/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/yanghao-ai/energy-compute-coordination-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/yanghao-ai/compute-power-coordination-agent/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/yanghao-ai/compute-power-coordination-agent/actions/workflows/ci.yml)
 
 English | [简体中文](README.zh-CN.md)
 

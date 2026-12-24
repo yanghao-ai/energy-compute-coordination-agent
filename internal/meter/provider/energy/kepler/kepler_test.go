@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider"
 )
 
 // Interface compliance is mandatory (docs/guides/writing-a-provider.md).

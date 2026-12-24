@@ -31,6 +31,6 @@ export function proxy(req: NextRequest): NextResponse {
 
   return new NextResponse("Authentication required", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="energy-compute-coordination-agent"' },
+    headers: { "WWW-Authenticate": 'Basic realm="compute-power-coordination-agent"' },
   });
 }

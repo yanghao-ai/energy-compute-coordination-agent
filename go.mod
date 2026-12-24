@@ -1,4 +1,4 @@
-module github.com/aitra-ai/energy-compute-coordination-agent
+module github.com/aitra-ai/compute-power-coordination-agent
 
 go 1.26.0
 

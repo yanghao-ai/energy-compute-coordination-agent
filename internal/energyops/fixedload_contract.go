@@ -1,6 +1,6 @@
 package energyops
 
-import "github.com/aitra-ai/energy-compute-coordination-agent/internal/calibration"
+import "github.com/aitra-ai/compute-power-coordination-agent/internal/calibration"
 
 // Keep existing CLI and persisted fixed-load contracts while isolating calibration planning.
 type Duration = calibration.Duration

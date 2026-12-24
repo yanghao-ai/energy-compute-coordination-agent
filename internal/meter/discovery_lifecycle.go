@@ -11,7 +11,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 // LifecycleInventory does not mistake a departed/unstarted endpoint for zero tokens.

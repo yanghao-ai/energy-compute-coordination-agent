@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	measurementv1 "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/proto/measurement/v1"
+	measurementv1 "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/proto/measurement/v1"
 )
 
 type staticResolver struct{ meta Metadata }

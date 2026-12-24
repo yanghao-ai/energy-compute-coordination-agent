@@ -9,7 +9,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 func TestResidencyDiscoverySeesPendingAndArchivedPodsButRejectsForeignGPU(t *testing.T) {

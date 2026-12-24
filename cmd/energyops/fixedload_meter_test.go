@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/energyops"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/energyops"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 func TestFixedLoadDecideMeterCLI(t *testing.T) {

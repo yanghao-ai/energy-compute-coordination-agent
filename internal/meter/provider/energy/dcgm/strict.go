@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/promsample"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/promsample"
 )
 
 var milliJouleUnit = regexp.MustCompile(`\bmJ\b`)

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 // RecordLifecycle checks the complete prior stream inside the commit transaction.

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/promsample"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/promsample"
 )
 
 // Sample is one CPCA extension snapshot of an upstream Meter vLLM provider.

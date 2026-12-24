@@ -14,7 +14,7 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/energyops"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/energyops"
 )
 
 func fixedLoadProfile(args []string) error {

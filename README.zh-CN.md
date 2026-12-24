@@ -3,7 +3,7 @@
 > 面向 Kubernetes 大模型推理的算电协同闭环系统：精准计量每 token 能耗（`J/token`），在时延 SLO 边界内按实测能效弹性调控 GPU 副本，并在同一请求轨迹下与主流方案公平对比。
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/yanghao-ai/energy-compute-coordination-agent/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/yanghao-ai/energy-compute-coordination-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/yanghao-ai/compute-power-coordination-agent/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/yanghao-ai/compute-power-coordination-agent/actions/workflows/ci.yml)
 
 [English](README.md) | 简体中文
 

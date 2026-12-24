@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 // ObserveCycle has no path to a GPU, exporter, Kubernetes or helper endpoint.

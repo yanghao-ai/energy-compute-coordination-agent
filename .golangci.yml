@@ -41,7 +41,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/aitra-ai/energy-compute-coordination-agent
+        - github.com/aitra-ai/compute-power-coordination-agent
   exclusions:
     generated: lax
     paths:

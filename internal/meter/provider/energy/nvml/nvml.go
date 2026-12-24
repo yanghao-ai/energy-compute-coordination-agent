@@ -16,7 +16,7 @@ import (
 
 	gonvml "github.com/NVIDIA/go-nvml/pkg/nvml"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider"
 )
 
 func init() {

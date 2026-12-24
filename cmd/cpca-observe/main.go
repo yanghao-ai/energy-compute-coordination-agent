@@ -13,8 +13,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/client"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/client"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 func run(ctx context.Context, args []string) error {

@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 type residencyState struct {

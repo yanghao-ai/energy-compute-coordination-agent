@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/evidence"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/inference/vllm"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/sources"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/evidence"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/inference/vllm"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/sources"
 )
 
 // Endpoint couples inference metrics to an allocation discovered by Meter.

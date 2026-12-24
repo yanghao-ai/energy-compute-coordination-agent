@@ -10,8 +10,8 @@ import (
 	"path"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/evidence"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/evidence"
 )
 
 // ExitRequest preserves requestedAt verbatim for the existing Python handshake.

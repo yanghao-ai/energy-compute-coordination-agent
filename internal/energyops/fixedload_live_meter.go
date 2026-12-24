@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	meterclient "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/client"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/contract"
+	meterclient "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/client"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/contract"
 )
 
 // FixedLoadMeterConfig binds live fixed/dynamic runs to a cpca-meter daemon

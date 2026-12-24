@@ -6,14 +6,14 @@ import (
 	"maps"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider"
-	_ "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/energy/amd"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/energy/dcgm"
-	_ "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/energy/kepler"
-	_ "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/energy/nvml"
-	_ "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/energy/zeus"
-	_ "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/inference/genericprometheus"
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider/inference/vllm"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider"
+	_ "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/energy/amd"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/energy/dcgm"
+	_ "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/energy/kepler"
+	_ "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/energy/nvml"
+	_ "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/energy/zeus"
+	_ "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/inference/genericprometheus"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider/inference/vllm"
 )
 
 type perDeviceEnergyAdapter struct {

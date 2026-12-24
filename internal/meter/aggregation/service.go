@@ -16,7 +16,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
-	measurementv1 "github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/proto/measurement/v1"
+	measurementv1 "github.com/aitra-ai/compute-power-coordination-agent/internal/meter/proto/measurement/v1"
 )
 
 const (

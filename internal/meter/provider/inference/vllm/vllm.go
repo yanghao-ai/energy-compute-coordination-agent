@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aitra-ai/energy-compute-coordination-agent/internal/meter/provider"
+	"github.com/aitra-ai/compute-power-coordination-agent/internal/meter/provider"
 )
 
 const (
