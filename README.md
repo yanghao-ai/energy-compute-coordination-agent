@@ -21,14 +21,17 @@ CPCA is part of the Aitra ecosystem. Its built-in meter (`cpca-meter`) extends [
 
 ## How it works
 
-<img src="docs/images/overview-light.svg" width="100%" alt="Aitra CPCA four-layer logical architecture: Evaluation & Visibility, Coordination Control Plane (CPCA), Energy Attribution (Aitra Meter), and Kubernetes & GPU Node Infrastructure.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">
+  <img src="docs/images/overview-light.svg" width="100%" alt="Aitra CPCA four-layer logical architecture: Evaluation & Visibility, Coordination Control Plane (CPCA), Energy Attribution (Aitra Meter), and Kubernetes & GPU Node Infrastructure.">
+</picture>
 
 The system operates across three stages—**Offline Calibration → Online Closed Loop → Same-Trace Verification**:
 
 1. **Offline calibration (calibrate once, reuse safely)**
    Freezes your prompt set, searches the maximum request rate each replica count can sustain within latency SLOs, measures `J/token` across `(QPS, replicas)` combinations, and seals the result as a reusable efficiency profile.
 2. **Online coordination loop (Measure → Decide → Act safely)**
-   - **Measure & attribute (`cpca-meter`)**: Collects physical GPU energy counters (DCGM / NVML) alongside vLLM output tokens and queue depth, correlates `kubelet / CRI` device records for `Pod ↔ GPU` attribution, and serves unified `J/token` snapshots.
+   - **Measure & attribute (`cpca-meter`)**: Collects physical GPU energy counters (DCGM) alongside vLLM output tokens and queue depth, correlates `kubelet / CRI` device records for `Pod ↔ GPU` attribution, and serves unified `J/token` snapshots.
    - **Dynamic efficiency decision (`energyops`)**: Uses only measured, passing profile points. Under rising load, it extrapolates the request-rate trend and adds a safety margin (+1 QPS by default), selecting the lowest-`J/token` replica count that satisfies SLOs—and refusing to act if no count can cover the load.
    - **Safety gate & actuation**: Commands default to dry-run validation until explicitly approved with `--execute`. Every run is scoped to a single target Deployment, allowed replica bounds, and a fixed duration, protected by a Kubernetes Lease and verified for Pod readiness and GPU release.
 3. **Same-trace comparison & dashboard audit**

@@ -11,7 +11,7 @@
 
 大语言模型推理（如 vLLM）在真实业务中存在明显的波峰波谷：按峰值静态配置 GPU 会在低谷期造成大量空载耗电，而传统基于队列或利用率的弹性扩缩容只看算力指标、不感知真实能耗，往往难以兼顾**能效**与**时延 SLO**。
 
-**算电协同智能体（Compute-Power Coordination Agent，简称 CPCA）** 将**单位有效产出的能耗（`J/token`）**直接引入 Kubernetes 推理控制闭环：
+**算电协同智能体（Compute-Power Coordination Agent，简称 CPCA）** 将**单位有效产出的能耗**（`J/token`）直接引入 Kubernetes 推理控制闭环：
 
 - **可归属的能效计量**：把物理 GPU 能耗精准归属到对应 vLLM Pod 与输出 token，打通“电力消耗”与“有效算力产出”。
 - **SLO 边界内的能效决策**：基于离线标定的 `(QPS, 副本数)` 能效画像与在线负载趋势，动态选择满足时延约束且 `J/token` 最低的 GPU 副本数。
@@ -21,14 +21,17 @@ CPCA 属于 Aitra 生态，内置扩展自 [Aitra Meter](https://github.com/aitr
 
 ## 工作原理
 
-<img src="docs/images/overview-light.zh-CN.svg" width="100%" alt="Aitra CPCA 四层逻辑架构：验证与看板层、算电协同控制层（CPCA）、能耗计量与归属层（Aitra Meter）与 Kubernetes/GPU 节点层构成闭环。">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.zh-CN.svg">
+  <img src="docs/images/overview-light.zh-CN.svg" width="100%" alt="Aitra CPCA 四层逻辑架构：验证与看板层、算电协同控制层（CPCA）、能耗计量与归属层（Aitra Meter）与 Kubernetes/GPU 节点层构成闭环。">
+</picture>
 
-系统围绕**“离线标定 → 在线闭环 → 同轨迹验收”**三个阶段运行：
+系统围绕“**离线标定 → 在线闭环 → 同轨迹验收**”三个阶段运行：
 
 1. **离线标定（一次标定，多次复用）**
    冻结测试提示词，搜索各 GPU 副本数在时延 SLO 内可承载的最大吞吐，测出不同 `(QPS, 副本数)` 组合下的 `J/token`，封存为可复用的能效画像。
 2. **在线算电协同闭环（计量 → 决策 → 安全执行）**
-   - **计量与归属（`cpca-meter`）**：采集物理 GPU 能耗计数器（DCGM / NVML）与 vLLM 输出 token、排队深度，结合 `kubelet / CRI` 设备映射完成 `Pod ↔ GPU` 能耗归属，统一输出 `J/token` 快照。
+   - **计量与归属（`cpca-meter`）**：采集物理 GPU 能耗计数器（DCGM）与 vLLM 输出 token、排队深度，结合 `kubelet / CRI` 设备映射完成 `Pod ↔ GPU` 能耗归属，统一输出 `J/token` 快照。
    - **动态能效决策（`energyops`）**：仅依据实测通过的画像点做决策；负载上升时先按趋势外推并叠加安全裕量（默认 +1 QPS），在满足 SLO 的候选副本中优先选择 `J/token` 最低的配置；无可行副本时拒绝盲目动作。
    - **安全门禁与执行**：命令默认只做预检，需显式传入 `--execute` 才触发执行；每次运行严格限定目标 Deployment、允许副本范围与运行时长，并通过 Kubernetes Lease 保证互斥控制，扩缩容后核验 Pod 就绪与 GPU 释放。
 3. **同轨迹对比与看板验收**
