@@ -1,4 +1,4 @@
-// Command energyops is the control-plane binary of the Energy-Compute
+// Command energyops is the control-plane binary of the Compute-Power
 // Coordination Agent. It seals measured profiles, admits and binds a target
 // Deployment, and runs one experiment group under an explicit grant.
 //

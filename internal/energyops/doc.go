@@ -1,5 +1,5 @@
 // Package energyops holds the decision rules and the run protocol of the
-// Energy-Compute Coordination Agent.
+// Compute-Power Coordination Agent.
 //
 // A run compares one group on one Deployment: P (this project's controller),
 // P-f (P plus an SM clock per replica count), F (fixed replicas), K, G, V and W

@@ -1,7 +1,7 @@
 // Package aggregation implements the built-in Aitra Meter aggregation-service
 // capabilities (window classification, K8s attribution, CV stability, cost/CO2
 // derivation, SQLite chargeback storage, and aitra_* Prometheus exposition)
-// natively inside the Energy-Compute Coordination Agent.
+// natively inside the Compute-Power Coordination Agent.
 package aggregation
 
 import (

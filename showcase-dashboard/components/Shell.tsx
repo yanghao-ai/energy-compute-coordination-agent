@@ -17,7 +17,7 @@ export function Shell({ active, children }: { active: "deployments" | "compare";
       <div className="topbar-in">
         <Link href="/" className="brand" lang="en">
           <AitraLogo height={17} />
-          <span className="brand-sub">Energy-Compute Coordination Agent</span>
+          <span className="brand-sub">Compute-Power Coordination Agent</span>
         </Link>
         <nav className="nav" aria-label={t("c.nav")}>
           <Link href="/" aria-current={active === "deployments" ? "page" : undefined}>{t("c.deployments")}</Link>
