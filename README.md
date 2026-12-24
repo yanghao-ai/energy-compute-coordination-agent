@@ -1,74 +1,57 @@
-# Energy-Compute Coordination Agent
+# Compute-Power Coordination Agent (Aitra CPCA)
 
-> Energy-aware scaling for LLM inference on Kubernetes: measure the energy, choose the replica count from the measurements, and check the choice against other policies on the same requests.
+> Closed-loop compute-power coordination for LLM inference on Kubernetes: measure energy per output token (`J/token`), scale GPU replicas within latency SLO bounds using measured efficiency profiles, and benchmark fairly against mainstream policies on the exact same request trace.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main&event=push)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/yanghao-ai/energy-compute-coordination-agent/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/yanghao-ai/energy-compute-coordination-agent/actions/workflows/ci.yml)
 
 English | [简体中文](README.zh-CN.md)
 
-The Energy-Compute Coordination Agent, CPCA for short, measures how many **joules per output token** a vLLM
-service needs at each combination of load and replica count. From these measurements it chooses the replica
-count for the current load, within the latency limits you set.
+## Why CPCA
 
-It also answers the question that follows: does this save energy compared with what you could use today? An
-experiment driver sends the same requests to the same model under other policies, such as KEDA, a GPU power cap
-or a fixed replica count, and records energy, latency and errors for each of them in the same way.
+Production LLM inference workloads (such as vLLM) exhibit strong peak-to-trough traffic swings. Static peak GPU provisioning wastes substantial idle power during off-peak periods, while conventional queue- or utilization-based autoscalers optimize only for compute metrics without observing actual energy consumption—making it difficult to balance **energy efficiency** and **latency SLOs**.
 
-CPCA is part of the Aitra ecosystem. Its meter is built in and extends [Aitra Meter](https://github.com/aitra-ai/aitra-meter).
-It needs no other Aitra service and keeps the `aitra_` metric names.
+The **Compute-Power Coordination Agent (CPCA)** brings **energy per effective output (`J/token`)** directly into the Kubernetes inference control loop:
+
+- **Attributable energy metering**: Attributes physical GPU energy accurately to each vLLM Pod and its output tokens, bridging power consumption with effective inference output.
+- **SLO-bounded efficiency decisions**: Uses offline-calibrated `(QPS, replicas)` profiles and online load trends to pick the GPU replica count with the lowest `J/token` within your latency limits.
+- **Fair same-trace benchmarking**: Replays frozen prompts and identical Poisson request traces across CPCA, KEDA, AIBrix, Zeus, and vLLM priority baselines so energy savings and SLO compliance can be audited side by side in the dashboard.
+
+CPCA is part of the Aitra ecosystem. Its built-in meter (`cpca-meter`) extends [Aitra Meter](https://github.com/aitra-ai/aitra-meter), preserves the `aitra_` metric naming convention, and runs standalone without requiring any other Aitra service.
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">
-  <img src="docs/images/overview-light.svg" width="100%" alt="The driver sends the same requests to a vLLM Deployment under every policy. cpca-meter combines the token counts of vLLM with the GPU energy from DCGM. energyops reads its snapshots and scales the Deployment.">
-</picture>
+<img src="docs/images/overview-light.svg" width="100%" alt="Aitra CPCA four-layer logical architecture: Evaluation & Visibility, Coordination Control Plane (CPCA), Energy Attribution (Aitra Meter), and Kubernetes & GPU Node Infrastructure.">
 
-1. **Measure.** `cpca-meter` reads the energy counters of each GPU and the token and queue metrics of each vLLM Pod.
-   The records of the kubelet and the container runtime tell which GPU belongs to which Pod. It serves all of this
-   as one snapshot and can store the snapshots in SQLite.
-2. **Calibrate.** A benchmark freezes your prompts, finds out how many requests per second each replica count can
-   serve within the latency limits, and measures joules per token for each load and replica count. The result is a
-   profile that you can use again.
-3. **Decide.** The controller only uses points that were measured and passed. If the load was measured exactly,
-   it takes the replica count with the lowest joules per token. Otherwise it takes the smallest count whose
-   confirmed capacity covers the load. Under changing load it first extrapolates a rising request rate and adds a
-   safety margin, 1 request per second by default. If no count covers the load, it refuses to act.
-4. **Act safely.** Most commands only check their inputs until you approve the action with `--execute`; the
-   [command reference](docs/reference/commands.md) names the exceptions. A run is limited to one Deployment, the
-   replica counts you allow and a fixed time. A Kubernetes Lease lets only one run control a Deployment at a time.
-5. **Compare.** The driver repeats the same requests with another policy and checks that both runs are
-   comparable before it reports a difference. The dashboard shows up to four dynamic-load runs side by side.
+The system operates across three stages—**Offline Calibration → Online Closed Loop → Same-Trace Verification**:
+
+1. **Offline calibration (calibrate once, reuse safely)**
+   Freezes your prompt set, searches the maximum request rate each replica count can sustain within latency SLOs, measures `J/token` across `(QPS, replicas)` combinations, and seals the result as a reusable efficiency profile.
+2. **Online coordination loop (Measure → Decide → Act safely)**
+   - **Measure & attribute (`cpca-meter`)**: Collects physical GPU energy counters (DCGM / NVML) alongside vLLM output tokens and queue depth, correlates `kubelet / CRI` device records for `Pod ↔ GPU` attribution, and serves unified `J/token` snapshots.
+   - **Dynamic efficiency decision (`energyops`)**: Uses only measured, passing profile points. Under rising load, it extrapolates the request-rate trend and adds a safety margin (+1 QPS by default), selecting the lowest-`J/token` replica count that satisfies SLOs—and refusing to act if no count can cover the load.
+   - **Safety gate & actuation**: Commands default to dry-run validation until explicitly approved with `--execute`. Every run is scoped to a single target Deployment, allowed replica bounds, and a fixed duration, protected by a Kubernetes Lease and verified for Pod readiness and GPU release.
+3. **Same-trace comparison & dashboard audit**
+   The replay driver runs each policy sequentially against the same trace, validates comparability and four independent audit gates (chain, SLO, energy metering, cleanup), and displays up to four dynamic-load runs side by side in the showcase dashboard.
 
 ## Policies
 
-The code calls each policy a group and gives it a letter. These are the six main groups:
+Each policy is assigned a group letter spanning three coordination dimensions—**compute orchestration, power steering, and workload priority**—all directly comparable in the dashboard:
 
-| Group | Policy | Replica count set by | Guide |
-| --- | --- | --- | --- |
-| **P** | CPCA: measured energy and capacity, request rate and its trend | CPCA | [Getting started](docs/guides/getting-started.md), [dynamic load](docs/guides/dynamic-load.md) |
-| **K** | KEDA on the number of requests waiting in vLLM | KEDA | [KEDA](docs/guides/keda.md) |
-| **W** | KEDA on GPU power | KEDA | [KEDA](docs/guides/keda.md) |
-| **A** | AIBrix solver: lowest GPU cost for the observed rate and request lengths | AIBrix solver | [AIBrix](docs/guides/aibrix.md) |
-| **R** | vLLM priorities: live requests before batch requests | fixed | [Request priority](docs/guides/priority.md) |
-| **Z** | Zeus: a GPU power limit chosen for the request rate | fixed | [GPU power and clocks](docs/guides/gpu-power.md) |
+| Group | Policy | Coordination dimension | Replica count set by | Guide |
+| --- | --- | --- | --- | --- |
+| **P** | **CPCA**: scales dynamically using measured `J/token` profiles, request rate, and trend | Compute orchestration (this project) | CPCA | [Getting started](docs/guides/getting-started.md), [dynamic load](docs/guides/dynamic-load.md) |
+| **A** | **AIBrix solver**: minimizes GPU cost for observed request rate and lengths | Compute orchestration (baseline) | AIBrix solver | [AIBrix](docs/guides/aibrix.md) |
+| **K** | **KEDA (queue)**: scales on waiting requests in vLLM | Compute orchestration (baseline) | KEDA | [KEDA](docs/guides/keda.md) |
+| **W** | **KEDA (power)**: scales on real-time GPU power | Compute orchestration (baseline) | KEDA | [KEDA](docs/guides/keda.md) |
+| **Z** | **Zeus**: sets a GPU power cap for the observed request rate | Power steering (baseline) | Fixed | [GPU power and clocks](docs/guides/gpu-power.md) |
+| **R** | **vLLM priority**: prioritizes live requests over batch requests | Workload priority (baseline) | Fixed | [Request priority](docs/guides/priority.md) |
 
-Four more groups help to explain a result:
+**P** is this project's own controller; all other groups are baselines built with upstream KEDA, AIBrix, Zeus, and vLLM components.
 
-| Group | Policy | Replica count set by | Guide |
-| --- | --- | --- | --- |
-| **F** | nothing changes; the plain baseline | fixed | [Getting started](docs/guides/getting-started.md) |
-| **G** | KEDA on GPU utilization | KEDA | [KEDA](docs/guides/keda.md) |
-| **V** | KEDA on KV-cache usage | KEDA | [KEDA](docs/guides/keda.md) |
-| **P-f** | as P, and also sets a measured GPU clock | CPCA | [GPU power and clocks](docs/guides/gpu-power.md) |
+## Try the dashboard without a GPU
 
-P and P-f are this project's own controller. The others are baselines, built with the original KEDA, AIBrix,
-Zeus and vLLM components.
-
-## Try it without a GPU
-
-The dashboard runs on sample data. It needs Node.js 22.18 or newer:
+The showcase dashboard runs locally on sample data (requires Node.js 22.18 or newer):
 
 ```bash
 cd showcase-dashboard
@@ -78,98 +61,84 @@ cp .env.example .env.local     # set ENERGYOPS_DYNAMIC_DATA_FILE to the absolute
 npm run dev                    # http://localhost:3504
 ```
 
-The sample numbers are invented. They only show what the charts look like.
+> Sample numbers are synthetic and only illustrate dashboard charts and interactions.
 
-## Run it on a GPU node
+## Run on a GPU node
 
-You need:
+### Prerequisites
 
-- a Linux node with NVIDIA GPUs in a Kubernetes cluster, and root access to that node;
-- Docker or containerd as the container runtime, and the NVIDIA device plugin;
-- Go 1.26 and Python 3.10 or newer to build and run the tools;
-- KEDA in the cluster, for groups K, G, V and W only.
+- A Linux node with NVIDIA GPUs in a Kubernetes cluster, with root access to the node;
+- Docker or containerd as the container runtime, plus the NVIDIA Device Plugin;
+- Go 1.26 and Python 3.10+ to build and run the tooling;
+- KEDA installed in the cluster (required for groups **K** and **W** only).
 
-Then:
+### Steps
 
-1. [Deploy the model and the GPU metrics](deploy/energyops/README.md).
-2. Follow [getting started](docs/guides/getting-started.md): calibrate the model, run P against the fixed and the
-   KEDA baseline, and compare the results.
-
-One command leads through the whole experiment:
+1. Follow [Deployment](deploy/energyops/README.md) to deploy the vLLM model and GPU metrics.
+2. Follow [Getting started](docs/guides/getting-started.md) to calibrate the model and run policy comparisons:
 
 ```bash
 project() { python3 scripts/energyops-project.py --project my-project/project.json "$@"; }
 
-project doctor                # are all tools installed?
-project prepare               # freeze the prompts
-project plan                  # check the benchmark; sends nothing
-project calibrate --execute   # measure capacity and energy
-project analyze               # recalculate the results from the raw files
-project profile               # write the profile for the controller
+project doctor                # verify required tools
+project prepare               # freeze prompts
+project plan                  # validate benchmark plan without sending traffic
+project calibrate --execute   # measure capacity and J/token energy matrix
+project analyze               # recalculate summaries from raw recordings
+project profile               # generate the controller efficiency profile
 
-project run --group P --qps 5 --replicas 2 --allowed-replicas 1 2            # check only
-project run --group P --qps 5 --replicas 2 --allowed-replicas 1 2 --execute  # run
+project run --group P --qps 5 --replicas 2 --allowed-replicas 1 2            # dry-run check
+project run --group P --qps 5 --replicas 2 --allowed-replicas 1 2 --execute  # execute run
 ```
 
-The guide explains the files these commands need and one step between the calibration and the first run.
-
-The calibration takes time: it measures each load for three minutes, three times, for every replica count. The
-example configuration stops after five hours at the latest.
+> Offline calibration repeats each `(QPS, replicas)` point three times for three minutes each (capped at five hours in the example config); once sealed, the profile can be reused across runs under the same environment.
 
 ## Status and limits
 
-This is an early version (0.x). Commands and file formats can still change.
+This is an early open-source release (0.x); commands and configuration schemas may still evolve:
 
-- **This repository does not contain results from real GPUs yet.** This version was checked with automated tests and
-  on a simulated GPU node. The documentation therefore does not say how much energy CPCA saves. Measure it on
-  your own hardware.
-- **It is an experiment system.** The controller works for the length of a run that you start. It is not an
-  operator that scales a service around the clock.
-- It supports vLLM on one node, with one whole NVIDIA GPU per replica. MIG, shared GPUs and replicas with several
-  GPUs are not supported.
-- A profile is valid for the model, image, GPU type, workload and latency limits it was measured with. The
-  controller refuses to use it for anything else.
-- Energy means GPU energy. CPU, memory and cooling are not included.
-- One comparison is one sequence of runs. It describes what was measured and is not statistical evidence. Repeat
-  it before you draw conclusions.
+- **Experiment system scope**: The controller manages the lifecycle of a bounded experiment run rather than acting as a 24/7 cluster Operator.
+- **Single-node whole-GPU support**: Supports vLLM on a single node with one dedicated NVIDIA GPU per replica; MIG, shared GPUs, and multi-GPU replicas are not yet supported.
+- **Strict profile binding**: A profile is valid only for the exact model, image, GPU model, workload, and latency SLO it was measured with; the controller refuses mismatched profiles.
+- **Energy boundary**: Energy refers to physical GPU energy only and excludes CPU, host memory, and cooling overhead.
+- **Repeatability**: A single comparison reflects one sequence of runs; repeat experiments before drawing statistical conclusions.
 
-The [roadmap](ROADMAP.md) lists ideas for later versions.
+See [ROADMAP.md](ROADMAP.md) for planned improvements.
 
 ## Documentation
 
 | Document | Content |
 | --- | --- |
-| [Deployment](deploy/energyops/README.md) | Model, GPU metrics and Prometheus manifests |
+| [Deployment](deploy/energyops/README.md) | Model, GPU metrics, and Prometheus manifests |
 | [Getting started](docs/guides/getting-started.md) | From a deployed model to the first comparison |
-| [Calibration](docs/guides/calibration.md) | Capacity search, energy matrix, reusing a profile |
-| [Dynamic load](docs/guides/dynamic-load.md) | Changing request rates, replays, the dashboard |
-| [KEDA](docs/guides/keda.md), [AIBrix](docs/guides/aibrix.md), [request priority](docs/guides/priority.md), [GPU power and clocks](docs/guides/gpu-power.md) | The other groups |
-| [Configuration](docs/reference/configuration.md) | Every field of the project, benchmark and meter files |
-| [Commands](docs/reference/commands.md) | What each command does and what it can change |
-| [Results](docs/reference/results.md) | Output files, pass criteria, how energy is counted |
-| [Meter](docs/reference/meter.md) | HTTP API and Prometheus metrics |
-| [Architecture](ARCHITECTURE.md) | Components, one run step by step, where to find each group in the code |
-| [Changelog](CHANGELOG.md) | Changes per version |
+| [Calibration](docs/guides/calibration.md) | Capacity search, energy matrix, and profile reuse |
+| [Dynamic load](docs/guides/dynamic-load.md) | Changing request rates, trace replays, and dashboard |
+| [KEDA](docs/guides/keda.md), [AIBrix](docs/guides/aibrix.md), [request priority](docs/guides/priority.md), [GPU power and clocks](docs/guides/gpu-power.md) | Baseline policy guides |
+| [Configuration](docs/reference/configuration.md) | All project, benchmark, and meter configuration fields |
+| [Commands](docs/reference/commands.md) | What each command does and what it can modify |
+| [Results](docs/reference/results.md) | Output artifacts, pass criteria, and energy accounting |
+| [Meter](docs/reference/meter.md) | HTTP snapshot API and Prometheus metrics |
+| [Architecture](ARCHITECTURE.md) | Components, step-by-step run flow, and code locations |
+| [Changelog](CHANGELOG.md) | Changes per release |
 
 ## Repository layout
 
 ```
-cmd/                  energyops, cpca-meter and cpca-observe
-internal/energyops/   decisions, run coordinator, Kubernetes access
-internal/calibration/ types and checks for calibration evidence
-internal/meter/       the meter, extended from Aitra Meter
-scripts/              command-line tools, load generator, experiment driver
+cmd/                  energyops, cpca-meter, and cpca-observe entrypoints
+internal/energyops/   decisions, run coordinator, and Kubernetes access
+internal/calibration/ calibration evidence types and validation
+internal/meter/       energy meter extended from Aitra Meter
+scripts/              CLI tools, load generator, and experiment driver
 deploy/energyops/     Kubernetes manifests
-examples/energyops/   configuration files to copy
+examples/energyops/   copy-ready configuration files
 showcase-dashboard/   web dashboard for finished runs
-docs/                 guides and reference
+docs/                 guides and reference documentation
 ```
 
 ## Contributing
 
-Bug reports, questions and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build,
-test and sign off a change. Please report security problems as described in [SECURITY.md](SECURITY.md).
+Bug reports, questions, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for build, test, and sign-off instructions, and [SECURITY.md](SECURITY.md) for security disclosures.
 
 ## License
 
-[Apache License 2.0](LICENSE). [NOTICE](NOTICE) lists the parts that come from other projects.
+[Apache License 2.0](LICENSE). Third-party notices are listed in [NOTICE](NOTICE).
