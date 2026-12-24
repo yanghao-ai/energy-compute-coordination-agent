@@ -21,21 +21,18 @@ CPCA is part of the Aitra ecosystem. Its built-in meter (`cpca-meter`) extends [
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">
-  <img src="docs/images/overview-light.svg" width="100%" alt="The driver sends the same requests to a vLLM Deployment under every policy. cpca-meter combines the token counts of vLLM with the GPU energy from DCGM. energyops reads its snapshots and scales the Deployment.">
-</picture>
+Aitra CPCA has a four-layer logical architecture: Evaluation & Visibility, Coordination Control Plane (CPCA), Energy Attribution (Aitra Meter), and Kubernetes & GPU Node Infrastructure.
 
 The system operates across three stages—**Offline Calibration → Online Closed Loop → Same-Trace Verification**:
 
 1. **Offline calibration (calibrate once, reuse safely)**<br>
-   Freezes your prompt set, searches the maximum request rate each replica count can sustain within latency SLOs, measures `J/token` across `(QPS, replicas)` combinations, and seals the result as a reusable efficiency profile.
-2. **Online coordination loop (Measure → Decide → Act safely)**
-   - **Measure & attribute (`cpca-meter`)**: Collects physical GPU energy counters (DCGM) alongside vLLM output tokens and queue depth, correlates `kubelet / CRI` device records for `Pod ↔ GPU` attribution, and serves unified `J/token` snapshots.
+   Locks baseline test conditions—prompt distribution, model, and runtime configuration—to control variables, searches the maximum request rate each replica count can sustain within latency SLOs, measures `J/token` across `(QPS, replicas)` combinations, and seals the result as a reusable efficiency profile.
+2. **Online coordination loop (Measure → Decide → Controlled Execution & Verification)**
+   - **Measure & attribute (`cpca-meter`)**: Collects physical GPU energy counters (DCGM / NVML) alongside vLLM output tokens and queue depth, correlates `kubelet / CRI` device records for `Pod ↔ GPU` attribution, and serves unified `J/token` snapshots.
    - **Dynamic efficiency decision (`energyops`)**: Uses only measured, passing profile points. Under rising load, it extrapolates the request-rate trend and adds a safety margin (+1 QPS by default), selecting the lowest-`J/token` replica count that satisfies SLOs—and refusing to act if no count can cover the load.
-   - **Safety gate & actuation**: Commands default to dry-run validation until explicitly approved with `--execute`. Every run is scoped to a single target Deployment, allowed replica bounds, and a fixed duration, protected by a Kubernetes Lease and verified for Pod readiness and GPU release.
+   - **Controlled execution & convergence verification**: Built for autonomous agent actuation, pre-execution gates enforce dry-run validation before `--execute` authorization and bound every action to a single target, allowed replica limits, a fixed duration, and a Kubernetes Lease; after each scaling action, the agent actively verifies Pod readiness, request draining, and physical GPU release so every loop converges cleanly.
 3. **Same-trace comparison & dashboard audit**<br>
-   The replay driver runs each policy sequentially against the same trace, validates comparability and four independent audit gates (chain, SLO, energy metering, cleanup), and displays up to four dynamic-load runs side by side in the showcase dashboard.
+   The replay driver runs each policy sequentially against the same trace, validates comparability and four independent audit gates (chain, SLO, energy metering, cleanup), and supports side-by-side comparison of four dynamic-load runs in the showcase dashboard.
 
 ## Policies
 
@@ -51,8 +48,6 @@ Each policy is assigned a group letter spanning three coordination dimensions—
 | **R** | **vLLM priority**: prioritizes live requests over batch requests | Workload priority (baseline) | Fixed | [Request priority](docs/guides/priority.md) |
 
 **P** is this project's own controller; all other groups are baselines built with upstream KEDA, AIBrix, Zeus, and vLLM components.
-
-Four more groups help to explain the results: **F** (nothing changes; the plain baseline), **G** (KEDA on GPU utilization), **V** (KEDA on KV cache usage), and **P-f** (P plus a measured GPU clock). See [Getting started](docs/guides/getting-started.md), [KEDA](docs/guides/keda.md), and [GPU power and clocks](docs/guides/gpu-power.md).
 
 ## Try the dashboard without a GPU
 
@@ -75,7 +70,7 @@ npm run dev                    # http://localhost:3504
 - A Linux node with NVIDIA GPUs in a Kubernetes cluster, with root access to the node;
 - Docker or containerd as the container runtime, plus the NVIDIA Device Plugin;
 - Go 1.26 and Python 3.10+ to build and run the tooling;
-- KEDA installed in the cluster (required for the KEDA groups **K**, **W**, **G**, and **V** only).
+- KEDA installed in the cluster (required for groups **K** and **W** only).
 
 ### Steps
 
